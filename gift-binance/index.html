@@ -1,10 +1,31 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" prefix="og: https://ogp.me/ns#">
 <head>
 <meta charset="utf-8">
-<title>测试：在 Binance App 内打开红包页</title>
+<title>2027 Happy new year!</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="bStocks.gift">
+<meta property="og:url" content="https://rwaai.github.io/tools/gift-binance/">
+<meta property="og:title" content="2027 Happy new year!">
+<meta property="og:image" content="https://rwaai.github.io/tools/gift/cover-v7.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="480">
+<meta property="og:image:alt" content="2027 Happy new year 红包封面">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+(function () {
+  var gift = "https://bstocks-gift-cover.nmaqiang.chatgpt.site/gift/wish", app = "https://app.binance.com/en/download?_dp=Ym5jOi8vYXBwLmJpbmFuY2UuY29tL21wL2FwcD9hcHBJZD15Rks1RkNxWXByclhEaVZGYmh5Ung3JnN0YXJ0UGFnZVBhdGg9TDNCaFoyVnpMMkp5YjNkelpYSXZhVzVrWlhnPSZzdGFydFBhZ2VRdWVyeT1kWEpzUFdoMGRIQnpPaTh2WW5OMGIyTnJjeTFuYVdaMExXTnZkbVZ5TG01dFlYRnBZVzVuTG1Ob1lYUm5jSFF1YzJsMFpTOW5hV1owTDNkcGMyZ21aR1ZtWVhWc2RFTm9ZV2x1U1dROU5UWT0%3D";
+  var phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  // Computers, and the Binance wallet browser itself, go straight to the gift page.
+  if (!phone || (window.ethereum && window.ethereum.isBinance)) { location.replace(gift); return; }
+  // Launch once per tab, so going back shows the button instead of looping.
+  try { if (sessionStorage.getItem("launched")) return; sessionStorage.setItem("launched", "1"); } catch (e) {}
+  location.href = app;
+})();
+</script>
 <style>
 body{margin:0;min-height:100vh;display:grid;align-content:center;justify-items:center;gap:16px;padding:24px;box-sizing:border-box;background:#fffaf0;color:#14203c;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center}
 img{width:100%;max-width:640px;height:auto;border-radius:16px}
@@ -15,10 +36,8 @@ a.p{color:#14203c;font-size:14px}
 </head>
 <body>
 <img src="../gift/cover-v7.jpg" width="1200" height="480" alt="2027 Happy new year 红包封面">
-<h1>测试页：在 Binance App 内打开红包页</h1>
-<p>需要手机已安装 Binance App。本页不是 Binance 官方页面。</p>
-<a class="b" href="bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&amp;startPagePath=L3BhZ2VzL2Jyb3dzZXIvaW5kZXg=&amp;startPageQuery=dXJsPWh0dHBzOi8vYnN0b2Nrcy1naWZ0LWNvdmVyLm5tYXFpYW5nLmNoYXRncHQuc2l0ZS9naWZ0L3dpc2gmZGVmYXVsdENoYWluSWQ9NTY=">按钮 A：直接唤起 App</a>
-<a class="b" href="https://app.binance.com/en/download?_dp=Ym5jOi8vYXBwLmJpbmFuY2UuY29tL21wL2FwcD9hcHBJZD15Rks1RkNxWXByclhEaVZGYmh5Ung3JnN0YXJ0UGFnZVBhdGg9TDNCaFoyVnpMMkp5YjNkelpYSXZhVzVrWlhnPSZzdGFydFBhZ2VRdWVyeT1kWEpzUFdoMGRIQnpPaTh2WW5OMGIyTnJjeTFuYVdaMExXTnZkbVZ5TG01dFlYRnBZVzVuTG1Ob1lYUm5jSFF1YzJsMFpTOW5hV1owTDNkcGMyZ21aR1ZtWVhWc2RFTm9ZV2x1U1dROU5UWT0%3D">按钮 B：经 Binance 网址唤起</a>
-<a class="p" href="https://bstocks-gift-cover.nmaqiang.chatgpt.site/gift/wish">没有安装，用普通浏览器打开</a>
+<a class="b" href="https://app.binance.com/en/download?_dp=Ym5jOi8vYXBwLmJpbmFuY2UuY29tL21wL2FwcD9hcHBJZD15Rks1RkNxWXByclhEaVZGYmh5Ung3JnN0YXJ0UGFnZVBhdGg9TDNCaFoyVnpMMkp5YjNkelpYSXZhVzVrWlhnPSZzdGFydFBhZ2VRdWVyeT1kWEpzUFdoMGRIQnpPaTh2WW5OMGIyTnJjeTFuYVdaMExXTnZkbVZ5TG01dFlYRnBZVzVuTG1Ob1lYUm5jSFF1YzJsMFpTOW5hV1owTDNkcGMyZ21aR1ZtWVhWc2RFTm9ZV2x1U1dROU5UWT0%3D">在 Binance App 中打开</a>
+<p>如果没有自动打开，请点上面的按钮。本页不是 Binance 官方页面。</p>
+<a class="p" href="https://bstocks-gift-cover.nmaqiang.chatgpt.site/gift/wish">用普通浏览器打开</a>
 </body>
 </html>
