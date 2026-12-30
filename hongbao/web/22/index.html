@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src wss://nbstream.binance.com wss://nbstream.binance.info wss://nbstream.binance.click wss://nbstream.yshyqxx.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src wss://nbstream.binance.com wss://nbstream.binance.info wss://nbstream.binance.click wss://nbstream.yshyqxx.com wss://relay.walletconnect.org https://verify.walletconnect.org https://verify.walletconnect.com; frame-src https://verify.walletconnect.org https://verify.walletconnect.com; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#fffaf0">
@@ -590,13 +590,13 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接指向 /open/25/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
+// 币安 App 的打开链接指向 /open/26/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
 // 只靠路径区分，不带 ? 参数，因为币安可能会丢掉参数。改完本页后运行 hongbao/publish.sh 同步过去。
-const page = () => 'https://rwaai.github.io/tools/hongbao/open/25/' + (lang === 'en' ? 'en/' : '');
+const page = () => 'https://rwaai.github.io/tools/hongbao/open/26/' + (lang === 'en' ? 'en/' : '');
 const fromButton = location.pathname.includes('/open/');
 // “网页连接”：手机上先调起 Chrome，没有 Chrome 再调起 Safari（iPhone），都打不开就留在当前浏览器连接。
-// 目标是 /web/25/：同一个页面，直接显示已拆开的红包，只有一个连接按钮，不再跳转。
-const webPage = () => 'rwaai.github.io/tools/hongbao/web/25/' + (lang === 'en' ? 'en/' : '');
+// 目标是 /web/26/：同一个页面，直接显示已拆开的红包，只有一个连接按钮，不再跳转。
+const webPage = () => 'rwaai.github.io/tools/hongbao/web/26/' + (lang === 'en' ? 'en/' : '');
 const fromWeb = location.pathname.includes('/web/');
 const ua = navigator.userAgent;
 const android = /Android/.test(ua);
@@ -645,7 +645,9 @@ const binanceLink = () => 'https://app.binance.com/en/download?_dp=' + encodeURI
   'bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=' + btoa('/pages/browser/index') +
   '&startPageQuery=' + btoa('url=' + page() + '&defaultChainId=56')));
 // Trust Wallet / MetaMask：用各自官方链接在 App 自带浏览器里打开同一个 /open/ 页面。
-// iPhone 版 Trust Wallet 没有自带浏览器，这个链接打不开网页，只能走 WalletConnect（要先申请 Project ID）。
+// iPhone 版 Trust Wallet 没有自带浏览器，这个链接打不开网页，只能走 WalletConnect。
+// Project ID 来自 dashboard.reown.com，是公开的，不是密码。留空时点 Trust Wallet 只显示提示。
+const WC_PROJECT = '74b545cd439707b0551ec7da28112440';
 const others = {
   trust: {link: () => 'https://link.trustwallet.com/open_url?coin_id=20000714&url=' + encodeURIComponent(page()), // 20000714 = BNB Smart Chain
     is: (info, p) => info?.rdns === 'com.trustwallet.app' || !!(p?.isTrust || p?.isTrustWallet)},
@@ -659,6 +661,7 @@ dispatchEvent(new Event('eip6963:requestProvider'));
 const installed = name => announced.find(x => others[name].is(x.info, x.provider))?.provider
   ?? (others[name].is(null, window.ethereum) ? window.ethereum : null);
 let chosen; // 用户点选的 Trust Wallet 或 MetaMask 插件
+let trust; // iPhone 上正在等待 Trust Wallet 确认的请求
 // 已经在某个钱包 App 自带的浏览器里
 const inWallet = () => (android || ios) && !!(window.ethereum?.isBinance || installed('trust') || installed('metamask'));
 const my = $('#my');
@@ -718,7 +721,7 @@ function setLang(next) {
   $('#deadline').textContent = deadline();
   for (const item of document.querySelectorAll('[data-lang]')) item.setAttribute('aria-pressed', String(item.dataset.lang === lang));
   binance.href = binanceLink();
-  for (const name in others) $('#open-' + name).href = others[name].link();
+  for (const name in others) $('#open-' + name).href = name === 'trust' && trust?.uri ? trustLink(trust.uri) : others[name].link();
 }
 let current = 'cover';
 let spinning;
@@ -910,6 +913,7 @@ $('#more-wallets').addEventListener('click', () => {
   pocket.classList.toggle('open', open);
   $('#more-wallets').setAttribute('aria-expanded', String(open));
   if (!open) return;
+  if (ios && WC_PROJECT && !installed('trust')) askTrust().catch(() => {}); // 先准备好，点图标时才能马上跳到 App
   const more = pocket.offsetHeight - before;
   card.style.setProperty('--more', more + 'px');
   if (reduced.matches) { action.scrollIntoView({block:'nearest'}); return; }
@@ -918,11 +922,41 @@ $('#more-wallets').addEventListener('click', () => {
   card.animate([{minHeight:from + 'px'},{minHeight:from + more + 'px'}], how)
     .onfinish = () => action.scrollIntoView({block:'nearest',behavior:'smooth'}); // 小屏手机上保证图标露出来
 });
+// iPhone 上的 Trust Wallet：生成连接请求，在 App 里确认后回到本页，只读取钱包地址。
+const trustLink = uri => 'https://link.trustwallet.com/wc?uri=' + encodeURIComponent(uri);
+function askTrust() {
+  if (trust) return trust.ready;
+  const mine = trust = {};
+  const end = () => { if (trust === mine) { trust = null; $('#open-trust').href = others.trust.link(); } };
+  mine.ready = import('/tools/hongbao/wish/trust.js?v=1').then(wc => wc.start(WC_PROJECT)).then(({uri, approved}) => {
+    mine.uri = uri;
+    $('#open-trust').href = trustLink(uri);
+    approved.then(provider => {
+      end();
+      if (address || busy) { provider.disconnect(); return; } // 已经用其他钱包连接了
+      chosen = provider;
+      connect();
+    }, error => {
+      end();
+      console.warn('wallet', error);
+      if (current === 'confirm' && !address && !busy) walletError(t('钱包没有连接成功，请重试。'));
+    });
+    return uri;
+  });
+  mine.ready.catch(end);
+  return mine.ready;
+}
 $('.wallet-pair').addEventListener('click', event => {
   const name = event.target.closest('a')?.dataset.wallet;
   if (!name) return;
   const provider = installed(name);
   if (provider) { event.preventDefault(); if (!busy) { attempt++; chosen = provider; connect(); } }
+  else if (name === 'trust' && ios && WC_PROJECT) {
+    walletError('');
+    if (trust?.uri) return; // 链接已经准备好，直接跳到 App
+    event.preventDefault();
+    askTrust().then(uri => { location.href = trustLink(uri); }, () => walletError(t('钱包没有连接成功，请重试。')));
+  }
   else if (name === 'trust' && ios) { event.preventDefault(); walletError(t('iPhone 版 Trust Wallet 暂时不能直接打开红包，请先用其他方式领取。')); }
 });
 action.addEventListener('click', event => {
