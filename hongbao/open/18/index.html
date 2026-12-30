@@ -325,14 +325,11 @@ a.claim-cta svg {width:21px;height:21px;flex:none;stroke-width:1.85}
 body.plain {background:#fff}
 #my {flex:1 0 auto;display:flex;flex-direction:column;width:100%;max-width:480px;margin:0 auto;background:#fff;--pad:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
 #my button {-webkit-tap-highlight-color:transparent}
-/* 左边标题，和导航里的“我的”一样大；右边连接的钱包，一圈细灰边，点开可断开连接 */
-.my-bar {display:flex;align-items:center;gap:10px;padding:10px var(--pad);position:relative;z-index:3}
-#my-title {flex:1;margin:0;font-size:13px;line-height:24px;font-weight:400;color:#626777;white-space:nowrap;outline:none}
-#my .my-bar .wallet-toggle {gap:4px;height:30px;padding:0 9px 0 11px;background:none;box-shadow:inset 0 0 0 1px #d5d8e0;font-size:12px;font-weight:500;color:#4b5163}
-.my-bar .wallet-toggle:before {inset:-7px 0}
-.my-bar .wallet-toggle svg {width:12px;height:12px}
-.my-bar .wallet-dot {width:6px;height:6px}
-.my-card {position:relative;overflow:hidden;margin:0 var(--pad);padding:18px 20px 16px;border-radius:22px;color:#fff;background:linear-gradient(115deg,#0a1535 45%,#34457a);box-shadow:0 8px 18px -10px #0a153580}
+/* 账户页沿用红包页的页头：左边 logo，右边连接的钱包。标题不显示，只给读屏软件用 */
+.plain #siteHeader {background:#fffaf2}
+.plain .site-bar {width:calc(100% - 2 * max(20px,env(safe-area-inset-left),env(safe-area-inset-right)));max-width:440px}
+#my-title {position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;outline:none}
+.my-card {position:relative;overflow:hidden;margin:14px var(--pad) 0;padding:18px 20px 16px;border-radius:22px;color:#fff;background:linear-gradient(115deg,#0a1535 45%,#34457a);box-shadow:0 8px 18px -10px #0a153580}
 .my-card>:not(.my-lines,.my-mark) {position:relative}
 .my-lines {position:absolute;inset:0;width:100%;height:100%;stroke:#fff!important;stroke-width:.7!important;opacity:.13}
 .my-label,.my-gain {display:flex;align-items:center;font-size:14px;color:#dbe3f6}
@@ -466,9 +463,7 @@ body.plain {background:#fff}
     </div>
   </main>
   <section id="my" aria-labelledby="my-title" hidden>
-    <header class="my-bar">
-      <h1 id="my-title" tabindex="-1">我的智能账户</h1>
-    </header>
+    <h1 id="my-title" tabindex="-1">我的智能账户</h1>
     <div class="my-card">
       <svg class="my-lines" viewBox="0 0 460 172" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><circle cx="430" cy="-10" r="60"/><circle cx="430" cy="-10" r="74"/><circle cx="430" cy="-10" r="88"/><circle cx="430" cy="-10" r="102"/><circle cx="430" cy="-10" r="116"/><circle cx="430" cy="-10" r="130"/><circle cx="430" cy="-10" r="144"/><circle cx="430" cy="-10" r="158"/><circle cx="430" cy="-10" r="172"/><circle cx="430" cy="-10" r="186"/><circle cx="430" cy="-10" r="200"/><circle cx="430" cy="-10" r="214"/><circle cx="430" cy="-10" r="228"/><circle cx="430" cy="-10" r="242"/><circle cx="430" cy="-10" r="256"/><circle cx="430" cy="-10" r="270"/><circle cx="430" cy="-10" r="284"/><circle cx="430" cy="-10" r="298"/></svg>
       <div class="my-label">总资产 (USDt) <button type="button" id="my-eye" aria-label="隐藏金额" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/><path class="slash" d="m3 3 18 18"/></svg></button><em class="demo">演示</em></div>
@@ -512,15 +507,14 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接指向 /open/18/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
+// 币安 App 的打开链接指向 /open/19/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
 // 只靠路径区分，不带 ? 参数，因为币安可能会丢掉参数。改完本页后运行 hongbao/publish.sh 同步过去。
-const page = () => 'https://rwaai.github.io/tools/hongbao/open/18/' + (lang === 'en' ? 'en/' : '');
+const page = () => 'https://rwaai.github.io/tools/hongbao/open/19/' + (lang === 'en' ? 'en/' : '');
 const fromButton = location.pathname.includes('/open/');
 const binanceLink = () => 'https://app.binance.com/en/download?_dp=' + encodeURIComponent(btoa(
   'bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=' + btoa('/pages/browser/index') +
   '&startPageQuery=' + btoa('url=' + page() + '&defaultChainId=56')));
 const my = $('#my');
-const pill = $('.wallet-control');
 let claimedAt; // 本次打开后完成领取的时间
 const wallet = $('.wallet-toggle');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -679,12 +673,10 @@ function render(next) {
   my.hidden = !mine;
   $('#workspace').hidden = mine;
   document.body.classList.toggle('plain', mine);
-  $('meta[name=theme-color]').content = mine ? '#ffffff' : '#fffaf0';
-  if (mine) $('.my-bar').append(pill); else $('.site-bar').append(pill);
   $('[data-account]').hidden = mine || !claimedAt;
   $('#toast').hidden = true;
   $('.lang').hidden = !cover;
-  $('#siteHeader').hidden = cover || mine; // 封面只留红包
+  $('#siteHeader').hidden = cover; // 封面只留红包
   $('.wallet-control').hidden = cover || !address;
   $('#workspace').classList.toggle('opened', !cover);
   $('.packet').hidden = !cover;
