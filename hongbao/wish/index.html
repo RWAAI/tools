@@ -238,10 +238,10 @@ body {
   display:flex; flex-direction:column; min-height:100vh; min-height:100dvh;
   padding-block:var(--top) var(--bottom);
 }
-button {padding:0;border:0;background:none;font:inherit;color:inherit;font-weight:560;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:where(#app) button {padding:0;border:0;background:none;font:inherit;color:inherit;font-weight:560;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:active {transform:translateY(1px)}
 button:focus-visible,.credited .claim-cta {outline:3px solid #e9b234;outline-offset:2px}
-svg {stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:where(#app) svg {stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .site-bar {display:flex;align-items:center;justify-content:space-between;margin:auto;min-height:calc(var(--bar) - 1px);width:calc(100% - 2 * var(--edge));max-width:460px}
 .site-bar:has(.wallet-control[hidden]) {justify-content:center}
 .brand {display:grid;grid-template-columns:1fr 6.65fr;align-items:center;gap:4%;width:min(35vw,133px);min-height:44px}
@@ -452,6 +452,7 @@ function setAddress(next) {
   wallet.classList.toggle('on', !!address);
   $('.wallet-text').textContent = address ? short(address) : '连接钱包';
   $('.account-id').textContent = address;
+  $('.wallet-control').hidden = current === 'cover' || !address; // 连接后才显示地址
   if (address) {
     wallet.setAttribute('aria-controls', 'wallet-dropdown');
     wallet.setAttribute('aria-expanded', 'false');
@@ -497,7 +498,7 @@ function choices(screen) {
   binance.hidden = !two;
   $('.not-official').hidden = !two;
   $('.claim-pocket').classList.toggle('two', two);
-  if (screen === 'confirm') $('.claim-label').textContent = address ? '查看钱包连接' : two ? '在网页中连接钱包' : '连接钱包';
+  if (screen === 'confirm') $('.claim-label').textContent = address ? '查看钱包连接' : two ? '在网页中连接钱包领取' : '连接钱包领取';
 }
 // 钱包可能稍晚才注入，1 秒后再检查一次。
 setTimeout(() => choices(current), 1000);
@@ -510,7 +511,7 @@ function render(next) {
   menu(false);
   const cover = next === 'cover';
   const success = next === 'success';
-  $('.wallet-control').hidden = cover;
+  $('.wallet-control').hidden = cover || !address;
   $('.claim-back').hidden = next !== 'confirm';
   $('.packet').hidden = !cover;
   $('.claim-receipt').hidden = cover;
@@ -520,7 +521,7 @@ function render(next) {
   $('#remaining').hidden = success;
   $('#deposited').hidden = !success;
   $('#state').textContent = success ? '钱包已连接' : '每份红包';
-  $('.claim-label').textContent = success ? '查看资产账户' : '连接钱包';
+  $('.claim-label').textContent = success ? '查看资产账户' : '连接钱包领取';
   choices(next);
   if (!reduced.matches && current === 'cover' && next === 'confirm') {
     $('.claim-paper').animate([{transform:'translateY(12%)',opacity:.25},{transform:'none',opacity:1}],
