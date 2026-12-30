@@ -420,8 +420,12 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接：里面编码了本页网址，每次带上当前时间，避免币安浏览器显示缓存的旧页面。
-const page = 'https://rwaai.github.io/tools/hongbao/wish/?v=' + Date.now();
+// 币安 App 的打开链接：里面编码了本页网址。opened=当前时间 有两个作用：
+// 到币安里直接显示已拆开的红包，不用再开一次；网址每次不同，不会显示缓存的旧页面。
+// 30 分钟后失效，之后再打开（比如转发给别人）仍从封面开始。
+const page = 'https://rwaai.github.io/tools/hongbao/wish/?opened=' + Date.now();
+const openedAt = Number(new URLSearchParams(location.search).get('opened'));
+const fromButton = openedAt > 0 && Math.abs(Date.now() - openedAt) < 1800000;
 binance.href = 'https://app.binance.com/en/download?_dp=' + encodeURIComponent(btoa(
   'bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=' + btoa('/pages/browser/index') +
   '&startPageQuery=' + btoa('url=' + page + '&defaultChainId=56')));
@@ -448,6 +452,8 @@ const seen = () => { if (address && document.visibilityState === 'visible') pend
 document.addEventListener('visibilitychange', seen);
 const listening = new WeakSet();
 async function getSource() {
+  // 从按钮进到币安浏览器时，钱包可能还没注入，最多等 3 秒。
+  for (let i = 0; fromButton && !injected() && i < 30; i++) await new Promise(done => setTimeout(done, 100));
   source = injected() || await (await import('./wallet.js?v=1')).provider();
   if (!listening.has(source)) {
     listening.add(source);
@@ -508,7 +514,7 @@ function menu(open) {
 }
 // 领取前显示两个按钮；已经在 Binance 钱包浏览器里时只留一个。
 function choices(screen) {
-  const two = screen === 'confirm' && !window.ethereum?.isBinance;
+  const two = screen === 'confirm' && !fromButton && !window.ethereum?.isBinance;
   binance.hidden = !two;
   $('.not-official').hidden = screen === 'cover';
   $('.claim-pocket').classList.toggle('two', two);
@@ -588,6 +594,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Tab') document.body.classList.add('kbd');
   if (event.key === 'Escape' && !$('#wallet-dropdown').hidden) { menu(false); wallet.focus(); }
 });
+if (fromButton) advance('confirm');
 // 每次重新打开都从未连接开始，不恢复以前的连接。
 // 唯一例外：手机去币安 App 确认时，浏览器可能在后台重载本页，这时接着完成刚才那次连接。
 (async () => {
