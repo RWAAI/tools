@@ -1,4 +1,4 @@
-// WalletConnect for Trust Wallet on iPhone, which has no in-app browser.
+// WalletConnect for Trust Wallet and MetaMask in phone browsers.
 // Asks for the wallet address on BNB Smart Chain only. No signing or sending methods are requested.
 import { Buffer } from 'buffer';
 globalThis.Buffer ||= Buffer;
@@ -40,3 +40,6 @@ export async function start(projectId) {
   } } });
   return { uri, approved: approval().then(session => provider(sign, session)) };
 }
+
+// iPhone cuts the connection while the wallet app is in front. Coming back, reconnect and pick up the answer.
+export const resume = () => client?.then(sign => sign.core.relayer.restartTransport()).catch(() => {});

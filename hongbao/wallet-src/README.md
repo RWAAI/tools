@@ -3,7 +3,7 @@
     npm i --ignore-scripts @binance/w3w-ethereum-provider@1.1.13 buffer@6 esbuild
     npx esbuild entry.js --bundle --minify --format=esm --target=es2020 --define:process.env.NODE_ENV='"production"' --define:global=globalThis --legal-comments=eof --outfile=wallet.js
 
-`../wish/trust.js` connects Trust Wallet on iPhone through WalletConnect, bundled from `trust.js`:
+`../wish/trust.js` connects Trust Wallet and MetaMask through WalletConnect, bundled from `trust.js`:
 
     npm i --ignore-scripts --save-exact @walletconnect/sign-client@2.21.8 buffer@6 esbuild
     npx esbuild trust.js --bundle --minify --format=esm --target=es2020 --define:process.env.NODE_ENV='"production"' --define:global=globalThis --legal-comments=eof --outfile=out.js

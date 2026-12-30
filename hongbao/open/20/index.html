@@ -322,7 +322,7 @@ a.claim-cta svg {width:21px;height:21px;flex:none;stroke-width:1.85}
 #workspace #more-wallets.main ~ :is(.wallet-pair .claim-cta,button.claim-cta) {margin-top:16px}
 #workspace #more-wallets.main ~ .wallet-pair .claim-cta {margin-top:16px}
 /* 等钱包确认时：按钮上写着去哪里确认，再点一次重新打开 App；选中的图标保持亮，其他变淡 */
-#more-wallets:is([data-state=open],[data-state=wait]) svg {display:none}
+#more-wallets:is([data-state=open],[data-state=wait],[data-state=stuck]) svg {display:none}
 .claim-pocket[data-wallet] .claim-cta[data-wallet] {opacity:.5}
 .claim-pocket[data-wallet=trust] .claim-cta[data-wallet=trust],.claim-pocket[data-wallet=metamask] .claim-cta[data-wallet=metamask],.claim-pocket[data-wallet=binance] .claim-cta[data-wallet=binance] {opacity:1}
 .claim-pocket.row:not(.open) :is(.wallet-pair .claim-cta,button.claim-cta) {display:none!important}
@@ -597,13 +597,13 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接指向 /open/27/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
+// 币安 App 的打开链接指向 /open/28/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
 // 只靠路径区分，不带 ? 参数，因为币安可能会丢掉参数。改完本页后运行 hongbao/publish.sh 同步过去。
-const page = () => 'https://rwaai.github.io/tools/hongbao/open/27/' + (lang === 'en' ? 'en/' : '');
+const page = () => 'https://rwaai.github.io/tools/hongbao/open/28/' + (lang === 'en' ? 'en/' : '');
 const fromButton = location.pathname.includes('/open/');
 // “网页连接”：手机上先调起 Chrome，没有 Chrome 再调起 Safari（iPhone），都打不开就留在当前浏览器连接。
-// 目标是 /web/27/：同一个页面，直接显示已拆开的红包，只有一个连接按钮，不再跳转。
-const webPage = () => 'rwaai.github.io/tools/hongbao/web/27/' + (lang === 'en' ? 'en/' : '');
+// 目标是 /web/28/：同一个页面，直接显示已拆开的红包，只有一个连接按钮，不再跳转。
+const webPage = () => 'rwaai.github.io/tools/hongbao/web/28/' + (lang === 'en' ? 'en/' : '');
 const fromWeb = location.pathname.includes('/web/');
 let web = false; // 手机浏览器里的 /web/ 页：先点“连接钱包领取”，再选钱包，都留在这个浏览器里连接
 const ua = navigator.userAgent;
@@ -669,7 +669,7 @@ dispatchEvent(new Event('eip6963:requestProvider'));
 const installed = name => announced.find(x => others[name].is(x.info, x.provider))?.provider
   ?? (others[name].is(null, window.ethereum) ? window.ethereum : null);
 let chosen; // 用户点选的 Trust Wallet 或 MetaMask 插件
-let status = {}; // 选钱包这一步的状态：open 正在打开，wait 等钱包确认，fail 没有连上
+let status = {}; // 选钱包这一步的状态：open 正在打开，wait 等钱包确认，stuck 钱包没有打开，fail 没有连上
 let asking; // 正在等待钱包 App 确认的 WalletConnect 请求
 // 已经在某个钱包 App 自带的浏览器里
 const inWallet = () => (android || ios) && !!(window.ethereum?.isBinance || installed('trust') || installed('metamask'));
@@ -687,7 +687,7 @@ const EN = {
   '在 Binance App 中打开':'Open in Binance App', '确认领取':'Confirm and claim', 
   '演示页面，未实际发放':'Demo only, nothing was sent',
   '其他钱包':'Other wallets', 'iPhone 版 Trust Wallet 暂时不能直接打开红包，请先用其他方式领取。':'Trust Wallet on iPhone cannot open the red packet directly yet. Please claim another way for now.',
-  '网页连接':'Web', '币安钱包':'Binance', '正在打开 ':'Opening ', '没有连接成功，请重新选择':'Not connected. Choose again', '在这里连接':'Connect here',
+  '网页连接':'Web', '币安钱包':'Binance', '正在打开 ':'Opening ', '没有打开？再点一次':'Did not open? Tap again', '没有连接成功，请重新选择':'Not connected. Choose again', '在这里连接':'Connect here',
   '如果没有自动打开其他浏览器，请再点一次，直接在这里连接。':'If another browser did not open, tap again to connect right here.', '连接钱包领取':'Connect wallet to claim', '您已领取':'You received', '查看资产账户':'View my account',
   '没有读取到钱包地址，请重试。':'No wallet address was returned. Please try again.',
   '钱包里已有一个待确认的请求，请到钱包里处理。':'A request is already waiting in your wallet. Please confirm it there.',
@@ -850,10 +850,10 @@ function choices(screen) {
   $('#more-wallets').hidden = !row;
   $('#more-wallets').classList.toggle('main', pick);
   if (!row) status = {};
-  const waiting = status.state === 'open' || status.state === 'wait';
+  const waiting = ['open', 'wait', 'stuck'].includes(status.state);
   $('#more-wallets').dataset.state = status.state || '';
   if (waiting) $('.claim-pocket').dataset.wallet = status.name; else delete $('.claim-pocket').dataset.wallet;
-  $('#more-wallets span').textContent = waiting ? (status.state === 'open' ? t('正在打开 ') + t(names[status.name]) : lang === 'en' ? 'Confirm in ' + t(names[status.name]) : '请在' + (status.name === 'binance' ? '' : ' ') + names[status.name] + (status.name === 'binance' ? '' : ' ') + '里确认')
+  $('#more-wallets span').textContent = waiting ? (status.state === 'open' ? t('正在打开 ') + t(names[status.name]) : status.state === 'stuck' ? t('没有打开？再点一次') : lang === 'en' ? 'Confirm in ' + t(names[status.name]) : '请在' + (status.name === 'binance' ? '' : ' ') + names[status.name] + (status.name === 'binance' ? '' : ' ') + '里确认')
     : t(status.state === 'fail' ? '没有连接成功，请重新选择' : pick ? '连接钱包领取' : '其他钱包');
   if (screen === 'confirm') $('.claim-label').textContent = t(address ? '确认领取' : pick ? '币安钱包' : two ? (stayHere ? '在这里连接' : '网页连接') : '连接钱包领取');
 }
@@ -934,8 +934,8 @@ function showAccount() {
 // 拉开或收起其他钱包。红包和按钮区同步变长，中间的金额区保持不动。
 $('#more-wallets').addEventListener('click', () => {
   if (status.state === 'open') return;
-  if (status.state === 'wait') { // 再点一次，重新打开刚才选的钱包
-    if (asking?.uri && status.name !== 'binance') location.href = appLink(status.name, asking.uri);
+  if (status.state === 'wait' || status.state === 'stuck') { // 再点一次，重新打开刚才选的钱包
+    if (asking?.uri && status.name !== 'binance') { openApp(status.name); location.href = appLink(status.name, asking.uri); }
     return;
   }
   const pocket = $('.claim-pocket'), card = $('.claim-receipt');
@@ -954,18 +954,29 @@ $('#more-wallets').addEventListener('click', () => {
     .onfinish = () => action.scrollIntoView({block:'nearest',behavior:'smooth'}); // 小屏手机上保证图标露出来
 });
 // WalletConnect：生成连接请求，在钱包 App 里确认后回到本页，只读取钱包地址。
-// iPhone 的 Trust Wallet 一直这样连；/web/ 页的 Trust Wallet 和 MetaMask 也这样连。
-const viaRequest = name => !!WC_PROJECT && !installed(name) && (web || (name === 'trust' && ios));
-const appLink = (name, uri) => ({trust: 'https://link.trustwallet.com/wc?uri=', metamask: 'https://link.metamask.io/wc?uri='})[name] + encodeURIComponent(uri);
+// 手机上的 Trust Wallet 一直这样连（link.trustwallet.com 已停用，只会跳到官网）；/web/ 页的 MetaMask 也这样连。
+const viaRequest = name => !!WC_PROJECT && !installed(name) && (web || (name === 'trust' && (ios || android)));
+// 用 App 自己的地址打开。https 地址由脚本跳转时，iPhone 会打开官网而不是 App。
+const appLink = (name, uri) => ({trust: 'trust://wc?uri=', metamask: 'metamask://wc?uri='})[name] + encodeURIComponent(uri);
 function links() {
   for (const name in others) $('#open-' + name).href = asking?.uri && viaRequest(name) ? appLink(name, asking.uri) : others[name].link();
 }
+let resume = () => {}, opening;
+function openApp(name) { // 跳到钱包 App；几秒后还停在本页，就说明没有打开
+  step('wait', name);
+  clearTimeout(opening);
+  opening = setTimeout(() => { if (status.state === 'wait' && !document.hidden) step('stuck', name); }, 5000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { clearTimeout(opening); if (status.state === 'stuck') step('wait', status.name); }
+  else if (asking?.uri) resume(); // 从钱包回来，马上取确认结果
+});
 function askWallet() {
   if (asking) return asking.ready;
   const mine = asking = {};
   const end = () => { if (asking === mine) { asking = null; links(); } };
   const late = new Promise((_, fail) => setTimeout(fail, 20000, new Error('WalletConnect timeout')));
-  mine.ready = Promise.race([late, import('/tools/hongbao/wish/trust.js?v=1').then(wc => wc.start(WC_PROJECT))]).then(({uri, approved}) => {
+  mine.ready = Promise.race([late, import('/tools/hongbao/wish/trust.js?v=2').then(wc => { resume = wc.resume; return wc.start(WC_PROJECT); })]).then(({uri, approved}) => {
     mine.uri = uri;
     links();
     approved.then(provider => {
@@ -983,6 +994,7 @@ function askWallet() {
   mine.ready.catch(error => { console.warn('wallet', error); end(); });
   return mine.ready;
 }
+if (web && WC_PROJECT) import('/tools/hongbao/wish/trust.js?v=2').catch(() => {}); // 先下载好，还不连接
 $('.wallet-pair').addEventListener('click', event => {
   const name = event.target.closest('a')?.dataset.wallet;
   if (!name) return;
@@ -990,10 +1002,10 @@ $('.wallet-pair').addEventListener('click', event => {
   if (provider) { event.preventDefault(); if (!busy) { attempt++; chosen = provider; connect(); } }
   else if (viaRequest(name)) {
     walletError('');
-    if (asking?.uri) { step('wait', name); return; } // 链接已经准备好，直接跳到 App
+    if (asking?.uri) { openApp(name); return; } // 链接已经准备好，直接跳到 App
     event.preventDefault();
     step('open', name);
-    askWallet().then(uri => { if (status.name === name) { step('wait', name); location.href = appLink(name, uri); } }, failed);
+    askWallet().then(uri => { if (status.name === name) { openApp(name); location.href = appLink(name, uri); } }, failed);
   }
   else if (name === 'trust' && ios) { event.preventDefault(); walletError(t('iPhone 版 Trust Wallet 暂时不能直接打开红包，请先用其他方式领取。')); }
 });
