@@ -327,7 +327,7 @@ body.plain {background:#fff}
 #my button {-webkit-tap-highlight-color:transparent}
 /* 左边标题，和导航里的“我的”一样大；右边连接的钱包，一圈细灰边，点开可断开连接 */
 .my-bar {display:flex;align-items:center;gap:10px;padding:10px var(--pad);position:relative;z-index:3}
-#my-title {flex:1;margin:0;font-size:13px;line-height:24px;font-weight:700;white-space:nowrap;outline:none}
+#my-title {flex:1;margin:0;font-size:13px;line-height:24px;font-weight:400;color:#626777;white-space:nowrap;outline:none}
 #my .my-bar .wallet-toggle {gap:4px;height:30px;padding:0 9px 0 11px;background:none;box-shadow:inset 0 0 0 1px #d5d8e0;font-size:12px;font-weight:500;color:#4b5163}
 .my-bar .wallet-toggle:before {inset:-7px 0}
 .my-bar .wallet-toggle svg {width:12px;height:12px}
@@ -381,8 +381,8 @@ body.plain {background:#fff}
 @media (max-width:359px) {html.in-binance #my .my-nav button {padding:0 7px!important;gap:4px} .my-mark {top:62%} .en .my-chips {gap:7px} .en #my .my-chips button {padding:0 13px} .en #my-record .row:first-child {font-size:12.5px;gap:4px} .en #my-record .tag {font-size:11px;padding:4px 5px}}
 /* 手机币安 App 内：币安自己有底部导航，我们的四个入口改放页面最上方。删掉这一段就恢复成底部导航 */
 .in-binance .my-nav {position:static;order:-1;display:flex;justify-content:space-between;gap:2px;margin:0;padding:5px calc(var(--pad) - 10px);border:0;background:#f4f5f9}
-.in-binance #my .my-nav button {display:flex;align-items:center;gap:5px;min-height:44px;padding:0 10px!important;font-size:13px;white-space:nowrap}
-.in-binance .my-nav svg {width:17px;height:17px}
+.in-binance #my .my-nav button {display:flex;align-items:center;gap:5px;min-height:44px;padding:0 10px!important;font-size:13px;font-weight:650;color:var(--ink);white-space:nowrap}
+.in-binance .my-nav svg {width:17px;height:17px;stroke-width:2}
 .in-binance #toast {bottom:28px}
 /* 拆开后红包靠近上方的 logo */
 #workspace.opened {align-items:start;padding-top:4px}
@@ -512,9 +512,9 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接指向 /open/17/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
+// 币安 App 的打开链接指向 /open/18/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
 // 只靠路径区分，不带 ? 参数，因为币安可能会丢掉参数。改完本页后运行 hongbao/publish.sh 同步过去。
-const page = () => 'https://rwaai.github.io/tools/hongbao/open/17/' + (lang === 'en' ? 'en/' : '');
+const page = () => 'https://rwaai.github.io/tools/hongbao/open/18/' + (lang === 'en' ? 'en/' : '');
 const fromButton = location.pathname.includes('/open/');
 const binanceLink = () => 'https://app.binance.com/en/download?_dp=' + encodeURIComponent(btoa(
   'bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=' + btoa('/pages/browser/index') +
