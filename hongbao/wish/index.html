@@ -496,7 +496,7 @@ function menu(open) {
 function choices(screen) {
   const two = screen === 'confirm' && !window.ethereum?.isBinance;
   binance.hidden = !two;
-  $('.not-official').hidden = !two;
+  $('.not-official').hidden = screen === 'cover';
   $('.claim-pocket').classList.toggle('two', two);
   if (screen === 'confirm') $('.claim-label').textContent = address ? '查看钱包连接' : two ? '在网页中连接钱包领取' : '连接钱包领取';
 }
