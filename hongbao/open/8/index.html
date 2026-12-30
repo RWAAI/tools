@@ -201,7 +201,7 @@ body .packet-sign>span:before,body .packet-sign>span:after{content:"";width:9cqw
 #workspace.receiving .open-coin:disabled{opacity:1}
 .claim-receipt{position:relative;text-align:center;overflow:hidden;background:linear-gradient(150deg,var(--flap),var(--deep));color:var(--foil);isolation:isolate;min-height:calc(100cqw / (var(--packet-ratio)));display:flex;flex-direction:column}
 .claim-sender{display:flex;align-items:center;justify-content:center;font-size:4.7cqw;gap:1.5cqw;font-weight:550;padding:5.6cqw 12cqw}
-.claim-sender span:not(.avatar){max-width:47%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.claim-sender span:not(.avatar){white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #workspace .claim-sender .avatar{height:9cqw;width:9cqw;font-size:5cqw;margin-right:1cqw;flex:none}
 .claim-paper{flex:1;background:linear-gradient(155deg,#fffefa,#ffedc7);color:var(--ink);margin:0 5.5cqw;border-radius:5cqw;box-shadow:0 -1.6cqw 0 #5513132e;padding:6.5cqw 4cqw 12cqw;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .claim-asset{display:flex;align-items:center;justify-content:center;gap:2.5cqw;font-size:5.7cqw;line-height:1.16}
@@ -379,10 +379,22 @@ body.plain {background:#fff}
 .my-nav svg {width:27px;height:27px;overflow:visible}
 #toast {position:fixed;z-index:9;left:50%;bottom:calc(96px + var(--bottom));transform:translateX(-50%);max-width:calc(100vw - 48px);padding:10px 18px;border-radius:14px;background:#0b1633ee;color:#fff;font-size:14px;text-align:center;width:max-content}
 @media (max-width:359px) {.my-bar .wallet-dot {display:none} #my-title {font-size:16px} .my-mark {height:50%;right:4%}}
+#my .my-chips button {white-space:nowrap}
+@media (max-width:359px) {.my-mark {top:62%} .en .my-chips {gap:7px} .en #my .my-chips button {padding:0 13px} .en #my-record .row:first-child {font-size:12.5px;gap:4px} .en #my-record .tag {font-size:11px;padding:4px 5px}}
+/* 语言切换 */
+.lang {position:absolute;z-index:4;top:calc(var(--top) + 8px);right:var(--edge);display:flex;padding:3px;border-radius:24px;background:#34200812}
+.lang button {position:relative;min-width:46px;height:32px;padding:0 11px!important;border-radius:20px;font-size:13px!important;color:#626777!important}
+.lang button:before {content:"";position:absolute;inset:-6px 0}
+.lang [aria-pressed=true] {background:#fff!important;color:var(--ink)!important;font-weight:700!important;box-shadow:0 1px 4px #3420081f}
+#app {position:relative}
+.en .packet-note {font-size:6.6cqw}
+.en #workspace .claim-status {gap:1.2cqw}
+.en #my-record .row {gap:6px}
 </style>
 </head>
 <body>
 <div id="app">
+  <div class="lang" role="group" aria-label="语言"><button type="button" data-lang="zh" lang="zh-CN" data-keep>中文</button><button type="button" data-lang="en" lang="en" data-keep>EN</button></div>
   <header id="siteHeader" hidden>
     <div class="site-bar">
       <div class="brand" role="img" aria-label="bStocks.gift">
@@ -411,12 +423,12 @@ body.plain {background:#fff}
           <div class="packet-note">新年快乐，万事胜意</div>
           <div class="packet-stock"><img class="token" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNTAiIGZpbGw9IiM3NmI5MDAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOC41IDguNSkgc2NhbGUoMi42MjUpIiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNOC45NDggOC43OTh2LTEuNDNhNi43IDYuNyAwIDAgMSAuNDI0LS4wMThjMy45MjItLjEyNCA2LjQ5MyAzLjM3NCA2LjQ5MyAzLjM3NHMtMi43NzQgMy44NTEtNS43NSAzLjg1MWMtLjM5OCAwLS43ODctLjA2Mi0xLjE1OC0uMTg1di00LjM0NmMxLjUyOC4xODUgMS44MzcuODU3IDIuNzQ3IDIuMzg1bDIuMDQtMS43MTRzLTEuNDkyLTEuOTUyLTQtMS45NTJhNi4wMTYgNi4wMTYgMCAwIDAtLjc5Ni4wMzVtMC00LjczNXYyLjEzOGwuNDI0LS4wMjdjNS40NS0uMTg1IDkuMDEgNC40NyA5LjAxIDQuNDdzLTQuMDggNC45NjQtOC4zMyA0Ljk2NGMtLjM3IDAtLjczMy0uMDM1LTEuMDk1LS4wOTd2MS4zMjVjLjMuMDM1LjYxLjA2Mi45MS4wNjIgMy45NTcgMCA2LjgyLTIuMDIzIDkuNTkzLTQuNDA4LjQ1OS4zNzEgMi4zNCAxLjI2MyAyLjczIDEuNjUyLTIuNjMzIDIuMjA4LTguNzcyIDMuOTg0LTEyLjI1MyAzLjk4NC0uMzM1IDAtLjY1My0uMDE4LS45NzEtLjA1M3YxLjg2NEgyNFY0LjA2M3ptMCAxMC4zMjZ2MS4xMzFjLTMuNjU3LS42NTQtNC42NzMtNC40Ni00LjY3My00LjQ2czEuNzU4LTEuOTQ0IDQuNjczLTIuMjYydjEuMjM3SDguOTRjLTEuNTI4LS4xODYtMi43MyAxLjI0NS0yLjczIDEuMjQ1cy42OCAyLjQxMiAyLjczOSAzLjExTTIuNDU2IDEwLjlzMi4xNjQtMy4xOTcgNi41LTMuNTMzVjYuMjAxQzQuMTUzIDYuNTkgMCAxMC42NTMgMCAxMC42NTNzMi4zNSA2LjgwMiA4Ljk0OCA3LjQydi0xLjIzN2MtNC44NC0uNi02LjQ5Mi01LjkzNi02LjQ5Mi01LjkzNnoiLz48L2c+PHRleHQgeD0iNDkiIHk9IjczIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMTcuNSIgbGV0dGVyLXNwYWNpbmc9Ii0uNSI+TlZJRElBPC90ZXh0Pjwvc3ZnPgo=">NVDAB</div>
           <button class="open-coin" type="button" aria-label="打开红包" aria-describedby="context">
-            <span class="coin-rotate"><span class="coin-side">開</span><span class="coin-side reverse"><img class="coin-mark" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHBhdGggZmlsbD0iI0ZGRDA2NCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTIgMTkgQzEyIC00IDQwIC00IDUwIDE5IEM2MSAtNCA4OCAtMiA4OCAxNiBDODggMjQgODIgMzAgNzQgMzMgSDU5IEM3MyAyNyA3NyAyMiA3NyAxNyBDNzcgNyA2MyAxMCA1NSAzMyBDNzMgMzUgODcgNDcgODcgNjQgQzg3IDg0IDcwIDk4IDQ5IDk4IEMyOCA5OCAxMiA4NCAxMiA2MlogTTI1IDE4IEMyNSAyNSAzMyAzMCA0NSAzMyBDNDIgMjAgMzUgMTIgMzAgMTIgQzI3IDEyIDI1IDE0IDI1IDE4IFogTTQyLjg2NyA0Ni41OTggUTQ0LjIgNDEuODAyIDQ1LjUzMyA0Ni41OTggQzQ4LjY2OSA1Ny45MzQgNTEuNzg1IDYxLjI0OCA2Mi40NDUgNjQuNTgzIFE2Ni45NTUgNjYgNjIuNDQ1IDY3LjQxNyBDNTEuNzg1IDcwLjc1MiA0OC42NjkgNzQuMDY2IDQ1LjUzMyA4NS40MDIgUTQ0LjIgOTAuMTk4IDQyLjg2NyA4NS40MDIgQzM5LjczMSA3NC4wNjYgMzYuNjE1IDcwLjc1MiAyNS45NTUgNjcuNDE3IFEyMS40NDUgNjYgMjUuOTU1IDY0LjU4MyBDMzYuNjE1IDYxLjI0OCAzOS43MzEgNTcuOTM0IDQyLjg2NyA0Ni41OTggWiBNNjIuOTAyIDQxLjM3OCBRNjMuNSAzOS4yMjIgNjQuMDk4IDQxLjM3OCBDNjUuNTA2IDQ2LjQ3NCA2Ni45MDQgNDcuOTY0IDcxLjY4OCA0OS40NjMgUTczLjcxMiA1MC4xIDcxLjY4OCA1MC43MzcgQzY2LjkwNCA1Mi4yMzYgNjUuNTA2IDUzLjcyNiA2NC4wOTggNTguODIyIFE2My41IDYwLjk3OCA2Mi45MDIgNTguODIyIEM2MS40OTQgNTMuNzI2IDYwLjA5NiA1Mi4yMzYgNTUuMzEyIDUwLjczNyBRNTMuMjg4IDUwLjEgNTUuMzEyIDQ5LjQ2MyBDNjAuMDk2IDQ3Ljk2NCA2MS40OTQgNDYuNDc0IDYyLjkwMiA0MS4zNzggWiIvPjwvc3ZnPg=="></span></span>
+            <span class="coin-rotate"><span class="coin-side" data-keep>開</span><span class="coin-side reverse"><img class="coin-mark" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHBhdGggZmlsbD0iI0ZGRDA2NCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTIgMTkgQzEyIC00IDQwIC00IDUwIDE5IEM2MSAtNCA4OCAtMiA4OCAxNiBDODggMjQgODIgMzAgNzQgMzMgSDU5IEM3MyAyNyA3NyAyMiA3NyAxNyBDNzcgNyA2MyAxMCA1NSAzMyBDNzMgMzUgODcgNDcgODcgNjQgQzg3IDg0IDcwIDk4IDQ5IDk4IEMyOCA5OCAxMiA4NCAxMiA2MlogTTI1IDE4IEMyNSAyNSAzMyAzMCA0NSAzMyBDNDIgMjAgMzUgMTIgMzAgMTIgQzI3IDEyIDI1IDE0IDI1IDE4IFogTTQyLjg2NyA0Ni41OTggUTQ0LjIgNDEuODAyIDQ1LjUzMyA0Ni41OTggQzQ4LjY2OSA1Ny45MzQgNTEuNzg1IDYxLjI0OCA2Mi40NDUgNjQuNTgzIFE2Ni45NTUgNjYgNjIuNDQ1IDY3LjQxNyBDNTEuNzg1IDcwLjc1MiA0OC42NjkgNzQuMDY2IDQ1LjUzMyA4NS40MDIgUTQ0LjIgOTAuMTk4IDQyLjg2NyA4NS40MDIgQzM5LjczMSA3NC4wNjYgMzYuNjE1IDcwLjc1MiAyNS45NTUgNjcuNDE3IFEyMS40NDUgNjYgMjUuOTU1IDY0LjU4MyBDMzYuNjE1IDYxLjI0OCAzOS43MzEgNTcuOTM0IDQyLjg2NyA0Ni41OTggWiBNNjIuOTAyIDQxLjM3OCBRNjMuNSAzOS4yMjIgNjQuMDk4IDQxLjM3OCBDNjUuNTA2IDQ2LjQ3NCA2Ni45MDQgNDcuOTY0IDcxLjY4OCA0OS40NjMgUTczLjcxMiA1MC4xIDcxLjY4OCA1MC43MzcgQzY2LjkwNCA1Mi4yMzYgNjUuNTA2IDUzLjcyNiA2NC4wOTggNTguODIyIFE2My41IDYwLjk3OCA2Mi45MDIgNTguODIyIEM2MS40OTQgNTMuNzI2IDYwLjA5NiA1Mi4yMzYgNTUuMzEyIDUwLjczNyBRNTMuMjg4IDUwLjEgNTUuMzEyIDQ5LjQ2MyBDNjAuMDk2IDQ3Ljk2NCA2MS40OTQgNDYuNDc0IDYyLjkwMiA0MS4zNzggWiIvPjwvc3ZnPg=="></span></span>
           </button>
           <div class="packet-sign packet-brand"><img class="packet-wordmark" alt="bStocks.gift" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODUyIiBoZWlnaHQ9IjMzNiIgdmlld0JveD0iMCAwIDE4NTIgMzM2Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDI1KSBzY2FsZSgzKSByb3RhdGUoMCkiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgLTQuNSkgc2NhbGUoMSkgcm90YXRlKDApIj48cGF0aCBmaWxsPSIjRkZEMDY0IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxOSBDMTIgLTQgNDAgLTQgNTAgMTkgQzYxIC00IDg4IC0yIDg4IDE2IEM4OCAyNCA4MiAzMCA3NCAzMyBINTkgQzczIDI3IDc3IDIyIDc3IDE3IEM3NyA3IDYzIDEwIDU1IDMzIEM3MyAzNSA4NyA0NyA4NyA2NCBDODcgODQgNzAgOTggNDkgOTggQzI4IDk4IDEyIDg0IDEyIDYyWiBNMjUgMTggQzI1IDI1IDMzIDMwIDQ1IDMzIEM0MiAyMCAzNSAxMiAzMCAxMiBDMjcgMTIgMjUgMTQgMjUgMTggWiBNNDIuODY3IDQ2LjU5OCBRNDQuMiA0MS44MDIgNDUuNTMzIDQ2LjU5OCBDNDguNjY5IDU3LjkzNCA1MS43ODUgNjEuMjQ4IDYyLjQ0NSA2NC41ODMgUTY2Ljk1NSA2NiA2Mi40NDUgNjcuNDE3IEM1MS43ODUgNzAuNzUyIDQ4LjY2OSA3NC4wNjYgNDUuNTMzIDg1LjQwMiBRNDQuMiA5MC4xOTggNDIuODY3IDg1LjQwMiBDMzkuNzMxIDc0LjA2NiAzNi42MTUgNzAuNzUyIDI1Ljk1NSA2Ny40MTcgUTIxLjQ0NSA2NiAyNS45NTUgNjQuNTgzIEMzNi42MTUgNjEuMjQ4IDM5LjczMSA1Ny45MzQgNDIuODY3IDQ2LjU5OCBaIE02Mi45MDIgNDEuMzc4IFE2My41IDM5LjIyMiA2NC4wOTggNDEuMzc4IEM2NS41MDYgNDYuNDc0IDY2LjkwNCA0Ny45NjQgNzEuNjg4IDQ5LjQ2MyBRNzMuNzEyIDUwLjEgNzEuNjg4IDUwLjczNyBDNjYuOTA0IDUyLjIzNiA2NS41MDYgNTMuNzI2IDY0LjA5OCA1OC44MjIgUTYzLjUgNjAuOTc4IDYyLjkwMiA1OC44MjIgQzYxLjQ5NCA1My43MjYgNjAuMDk2IDUyLjIzNiA1NS4zMTIgNTAuNzM3IFE1My4yODggNTAuMSA1NS4zMTIgNDkuNDYzIEM2MC4wOTYgNDcuOTY0IDYxLjQ5NCA0Ni40NzQgNjIuOTAyIDQxLjM3OCBaIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExMS4wNjUgODApIHNjYWxlKDAuOTM1MzUpIHJvdGF0ZSgwKSI+PHBhdGggZmlsbD0iI0ZGRkFFRCIgZmlsbC1ydWxlPSJub256ZXJvIiBkPSJNMjQuNyAtNDMuNFEyNy4zIC00Ni45IDMxLjU1IC00OVEzNS44IC01MS4xIDQwLjYgLTUxLjFRNDUuNCAtNTEuMSA0OS4yNSAtNDkuNVE1My4xIC00Ny45IDU1Ljc1IC00NS4wNVE1OC40IC00Mi4yIDU5LjggLTM4LjI1UTYxLjIgLTM0LjMgNjEuMiAtMjkuN1E2MS4yIC0yMy4zIDU5LjE1IC0xNy42NVE1Ny4xIC0xMiA1My40IC03LjhRNDkuNyAtMy42IDQ0LjcgLTEuMlEzOS43IDEuMiAzMy43IDEuMlEyOC40IDEuMiAyMy45NSAtMVExOS41IC0zLjIgMTcuMiAtNy4xTDE3IC03LjFMMTUuOCAwTDEgMEwxNC4zIC03NS42TDMwLjQgLTc1LjZMMjQuNSAtNDMuNFpNNDUuMyAtMjcuNlE0NS4zIC0zMi4xIDQyLjcgLTM1LjE1UTQwLjEgLTM4LjIgMzUgLTM4LjJRMzIgLTM4LjIgMjkuNCAtMzYuOVEyNi44IC0zNS42IDI0Ljk1IC0zMy40UTIzLjEgLTMxLjIgMjIgLTI4LjNRMjAuOSAtMjUuNCAyMC45IC0yMi4yUTIwLjkgLTE3LjYgMjMuNyAtMTQuNjVRMjYuNSAtMTEuNyAzMS40IC0xMS43UTM0LjYgLTExLjcgMzcuMTUgLTEyLjk1UTM5LjcgLTE0LjIgNDEuNSAtMTYuMzVRNDMuMyAtMTguNSA0NC4zIC0yMS40UTQ1LjMgLTI0LjMgNDUuMyAtMjcuNloiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTcxLjcwNCA4MCkgc2NhbGUoMC45MzUzNSkgcm90YXRlKDApIj48cGF0aCBmaWxsPSIjRkZGQUVEIiBmaWxsLXJ1bGU9Im5vbnplcm8iIGQ9Ik00Ny4yIC01My42UTQ1LjIgLTU2LjMgNDIuMiAtNTcuN1EzOS4yIC01OS4xIDM1LjUgLTU5LjFRMzMuOCAtNTkuMSAzMS45IC01OC42NVEzMCAtNTguMiAyOC40NSAtNTcuMTVRMjYuOSAtNTYuMSAyNS44NSAtNTQuNVEyNC44IC01Mi45IDI0LjggLTUwLjZRMjQuOCAtNDcuNiAyNy4xNSAtNDUuODVRMjkuNSAtNDQuMSAzMy43IC00Mi42UTM4LjMgLTQxIDQxLjkgLTM5LjA1UTQ1LjUgLTM3LjEgNDggLTM0LjZRNTAuNSAtMzIuMSA1MS44IC0yOC45NVE1My4xIC0yNS44IDUzLjEgLTIxLjhRNTMuMSAtMTUuNCA1MC40NSAtMTAuOVE0Ny44IC02LjQgNDMuNiAtMy41NVEzOS40IC0wLjcgMzQuMiAwLjZRMjkgMS45IDIzLjkgMS45UTIwLjEgMS45IDE2LjMgMS4yUTEyLjUgMC41IDkgLTAuODVRNS41IC0yLjIgMi41IC00LjNRLTAuNSAtNi40IC0yLjYgLTkuMUw5LjcgLTE5LjFRMTEuOCAtMTUuOSAxNS45IC0xMy45UTIwIC0xMS45IDI0LjIgLTExLjlRMjYuNCAtMTEuOSAyOC40NSAtMTIuMzVRMzAuNSAtMTIuOCAzMi4xIC0xMy44NVEzMy43IC0xNC45IDM0LjY1IC0xNi41NVEzNS42IC0xOC4yIDM1LjYgLTIwLjVRMzUuNiAtMjQuMiAzMi42IC0yNi4zNVEyOS42IC0yOC41IDI0LjYgLTMwLjJRMjEuMSAtMzEuNCAxOC4wNSAtMzIuOVExNSAtMzQuNCAxMi43NSAtMzYuNlExMC41IC0zOC44IDkuMTUgLTQxLjg1UTcuOCAtNDQuOSA3LjggLTQ5LjJRNy44IC01NC42IDEwLjA1IC01OC45NVExMi4zIC02My4zIDE2LjIgLTY2LjM1UTIwLjEgLTY5LjQgMjUuMyAtNzEuMDVRMzAuNSAtNzIuNyAzNi40IC03Mi43UTM5LjUgLTcyLjcgNDIuNyAtNzIuMVE0NS45IC03MS41IDQ4Ljg1IC03MC4zNVE1MS44IC02OS4yIDU0LjMgLTY3LjVRNTYuOCAtNjUuOCA1OC41IC02My42WiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMjQuODYxIDgwKSBzY2FsZSgwLjkzNTM1KSByb3RhdGUoMCkiPjxwYXRoIGZpbGw9IiNGRkZBRUQiIGZpbGwtcnVsZT0ibm9uemVybyIgZD0iTTEgLTM3LjdMMy4yIC00OS44TDExLjEgLTQ5LjhMMTMuNCAtNjNMMjkgLTYzTDI2LjcgLTQ5LjhMMzcuMyAtNDkuOEwzNS4xIC0zNy43TDI0LjggLTM3LjdMMjEuMiAtMTguMlEyMS4xIC0xNy41IDIxLjA1IC0xNi43NVEyMSAtMTYgMjEgLTE1LjVRMjEgLTEzIDIyLjQgLTEyLjFRMjMuOCAtMTEuMiAyNi4yIC0xMS4yUTI3LjQgLTExLjIgMjguNTUgLTExLjRRMjkuNyAtMTEuNiAzMC42IC0xMS44TDI5LjEgLTAuM1EyNy43IDAuMyAyNS4xNSAwLjc1UTIyLjYgMS4yIDIwLjMgMS4yUTEzLjEgMS4yIDguOTUgLTEuN1E0LjggLTQuNiA0LjggLTEwLjlRNC44IC0xMi4xIDQuOTUgLTEzLjY1UTUuMSAtMTUuMiA1LjQgLTE2LjZMOS4yIC0zNy43WiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTcuOTA4IDgwKSBzY2FsZSgwLjkzNTM1KSByb3RhdGUoMCkiPjxwYXRoIGZpbGw9IiNGRkZBRUQiIGZpbGwtcnVsZT0ibm9uemVybyIgZD0iTTI3LjMgMS40UTIxLjkgMS40IDE3LjI1IC0wLjFRMTIuNiAtMS42IDkuMjUgLTQuNDVRNS45IC03LjMgMy45NSAtMTEuMzVRMiAtMTUuNCAyIC0yMC41UTIgLTI2LjcgNC4xIC0zMi4zUTYuMiAtMzcuOSAxMC4xNSAtNDIuMVExNC4xIC00Ni4zIDE5LjcgLTQ4LjhRMjUuMyAtNTEuMyAzMi40IC01MS4zUTM3LjkgLTUxLjMgNDIuNiAtNDkuOFE0Ny4zIC00OC4zIDUwLjcgLTQ1LjQ1UTU0LjEgLTQyLjYgNTYuMDUgLTM4LjU1UTU4IC0zNC41IDU4IC0yOS40UTU4IC0yMy4xIDU1LjkgLTE3LjVRNTMuOCAtMTEuOSA0OS44IC03LjdRNDUuOCAtMy41IDQwLjE1IC0xLjA1UTM0LjUgMS40IDI3LjMgMS40Wk00Mi4yIC0yNy43UTQyLjIgLTMyLjIgMzkuNDUgLTM1LjJRMzYuNyAtMzguMiAzMS43IC0zOC4yUTI4LjUgLTM4LjIgMjUuOSAtMzYuOVEyMy4zIC0zNS42IDIxLjUgLTMzLjRRMTkuNyAtMzEuMiAxOC43IC0yOC4zUTE3LjcgLTI1LjQgMTcuNyAtMjIuMlExNy43IC0xNy43IDIwLjQgLTE0Ljc1UTIzLjEgLTExLjggMjguMSAtMTEuOFEzMS4zIC0xMS44IDMzLjkgLTEzLjA1UTM2LjUgLTE0LjMgMzguMzUgLTE2LjVRNDAuMiAtMTguNyA0MS4yIC0yMS42UTQyLjIgLTI0LjUgNDIuMiAtMjcuN1oiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzE1LjQ2MSA4MCkgc2NhbGUoMC45MzUzNSkgcm90YXRlKDApIj48cGF0aCBmaWxsPSIjRkZGQUVEIiBmaWxsLXJ1bGU9Im5vbnplcm8iIGQ9Ik00MC45IC0zNFEzOS44IC0zNS43IDM3LjQ1IC0zN1EzNS4xIC0zOC4zIDMyLjIgLTM4LjNRMjkgLTM4LjMgMjYuMyAtMzcuMDVRMjMuNiAtMzUuOCAyMS42NSAtMzMuNlExOS43IC0zMS40IDE4LjYgLTI4LjU1UTE3LjUgLTI1LjcgMTcuNSAtMjIuNlExNy41IC0yMC41IDE4LjE1IC0xOC41NVExOC44IC0xNi42IDIwLjEgLTE1LjE1UTIxLjQgLTEzLjcgMjMuNDUgLTEyLjhRMjUuNSAtMTEuOSAyOC4zIC0xMS45UTMxLjkgLTExLjkgMzQuNCAtMTMuMlEzNi45IC0xNC41IDM4LjcgLTE2LjRMNDYuMyAtNi4yUTQyLjQgLTIuNyAzNy41IC0wLjY1UTMyLjYgMS40IDI2LjIgMS40UTIwLjggMS40IDE2LjMgLTAuMTVRMTEuOCAtMS43IDguNjUgLTQuNlE1LjUgLTcuNSAzLjc1IC0xMS41UTIgLTE1LjUgMiAtMjAuNVEyIC0yNi42IDQuMiAtMzIuMTVRNi40IC0zNy43IDEwLjQgLTQxLjk1UTE0LjQgLTQ2LjIgMjAuMDUgLTQ4Ljc1UTI1LjcgLTUxLjMgMzIuNiAtNTEuM1EzOC4zIC01MS4zIDQzLjI1IC00OS40UTQ4LjIgLTQ3LjUgNTEgLTQzLjZaIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM2MS4yMjggODApIHNjYWxlKDAuOTM1MzUpIHJvdGF0ZSgwKSI+PHBhdGggZmlsbD0iI0ZGRkFFRCIgZmlsbC1ydWxlPSJub256ZXJvIiBkPSJNMzQuMiAwTDIxLjUgLTIzLjlMMjEuMiAtMjMuOUwxNyAwTDEgMEwxNC4zIC03NS42TDMwLjQgLTc1LjZMMjIuMiAtMjkuNkwyMi41IC0yOS42TDQxLjQgLTQ5LjhMNjEuNiAtNDkuOEwzNy42IC0yNi41TDUzLjMgMFoiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDEzLjE2OSA4MCkgc2NhbGUoMC45MzUzNSkgcm90YXRlKDApIj48cGF0aCBmaWxsPSIjRkZGQUVEIiBmaWxsLXJ1bGU9Im5vbnplcm8iIGQ9Ik02LjggLTE1LjlROC43IC0xMy4xIDExLjg1IC0xMS42NVExNSAtMTAuMiAxOC4zIC0xMC4yUTIxLjUgLTEwLjIgMjMuNDUgLTExLjRRMjUuNCAtMTIuNiAyNS40IC0xNC43UTI1LjQgLTE2LjcgMjMuNiAtMTcuOFEyMS44IC0xOC45IDE4LjMgLTIwUTE0LjggLTIxIDEyLjE1IC0yMi4yNVE5LjUgLTIzLjUgNy43IC0yNS4xNVE1LjkgLTI2LjggNSAtMjguOTVRNC4xIC0zMS4xIDQuMSAtMzRRNC4xIC0zOC4xIDUuOTUgLTQxLjNRNy44IC00NC41IDEwLjg1IC00Ni43NVExMy45IC00OSAxOCAtNTAuMTVRMjIuMSAtNTEuMyAyNi42IC01MS4zUTMyLjQgLTUxLjMgMzcuNDUgLTQ5LjM1UTQyLjUgLTQ3LjQgNDUuNSAtNDMuNkwzNS40IC0zNS4xUTM0IC0zNy4xIDMxLjU1IC0zOC40UTI5LjEgLTM5LjcgMjUuNyAtMzkuN1EyMy4xIC0zOS43IDIwLjk1IC0zOC43UTE4LjggLTM3LjcgMTguOCAtMzUuM1ExOC44IC0zMy42IDIwLjQgLTMyLjY1UTIyIC0zMS43IDI1LjMgLTMwLjhRMzIuMyAtMjguOSAzNi4zNSAtMjUuNTVRNDAuNCAtMjIuMiA0MC40IC0xNS44UTQwLjQgLTExLjMgMzguNDUgLTcuOTVRMzYuNSAtNC42IDMzLjM1IC0yLjQ1UTMwLjIgLTAuMyAyNi4xNSAwLjc1UTIyLjEgMS44IDE3LjkgMS44UTExIDEuOCA1LjYgLTAuNVEwLjIgLTIuOCAtMy4yIC02LjhaIi8+PC9nPjxnIGlkPSJzdWZmaXgiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ2MC42MDUgODApIHNjYWxlKC44NSkgdHJhbnNsYXRlKC00NjAuNjA1IC04MCkiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ2MC42MDUgODApIHNjYWxlKDAuOTM1MzUpIHJvdGF0ZSgwKSI+PHBhdGggZmlsbD0iI0ZGRDA2NCIgZmlsbC1ydWxlPSJub256ZXJvIiBkPSJNMjAuMyAtOS40UTIwLjMgLTcuMyAxOS41NSAtNS41UTE4LjggLTMuNyAxNy41IC0yLjNRMTYuMiAtMC45IDE0LjM1IC0wLjFRMTIuNSAwLjcgMTAuNCAwLjdRNi4zIDAuNyAzLjc1IC0xLjY1UTEuMiAtNCAxLjIgLTcuOFExLjIgLTEyLjIgNC4xIC0xNS4xUTcgLTE4IDExLjMgLTE4UTE1LjIgLTE4IDE3Ljc1IC0xNS41NVEyMC4zIC0xMy4xIDIwLjMgLTkuNFoiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDg4LjE2NiA4MCkgc2NhbGUoMC45MzUzNSkgcm90YXRlKDApIj48cGF0aCBmaWxsPSIjRkZEMDY0IiBmaWxsLXJ1bGU9Im5vbnplcm8iIGQ9Ik00NS45IC00My4yTDQ3IC00OS44TDYyLjEgLTQ5LjhMNTQuMiAtNC42UTUzIDIuMyA1MC42IDcuNjVRNDguMiAxMyA0NC40IDE2LjZRNDAuNiAyMC4yIDM1LjEgMjIuMVEyOS42IDI0IDIyLjMgMjRRMTkgMjQgMTUuNTUgMjMuNDVRMTIuMSAyMi45IDguOCAyMS44NVE1LjUgMjAuOCAyLjU1IDE5LjI1US0wLjQgMTcuNyAtMi41IDE1LjZMNi41IDQuM1E5LjQgNy41IDEzLjY1IDkuMjVRMTcuOSAxMSAyMi4yIDExUTI2LjIgMTEgMjguOTUgOS45NVEzMS43IDguOSAzMy42IDdRMzUuNSA1LjEgMzYuNiAyLjZRMzcuNyAwLjEgMzguMyAtMi45TDM5IC02LjJMMzguNyAtNi4yUTM2LjYgLTMuNSAzMi41NSAtMS41UTI4LjUgMC41IDIzLjQgMC41UTE4LjQgMC41IDE0LjUgLTEuMDVRMTAuNiAtMi42IDcuOSAtNS4zNVE1LjIgLTguMSAzLjggLTExLjlRMi40IC0xNS43IDIuNCAtMjAuM1EyLjQgLTI2LjcgNC40NSAtMzIuM1E2LjUgLTM3LjkgMTAuMTUgLTQyLjFRMTMuOCAtNDYuMyAxOC44NSAtNDguN1EyMy45IC01MS4xIDMwIC01MS4xUTM1LjQgLTUxLjEgMzkuNDUgLTQ5LjA1UTQzLjUgLTQ3IDQ1LjYgLTQzLjJaTTE4LjIgLTIyLjNRMTguMiAtMjAuMiAxOC44IC0xOC4zUTE5LjQgLTE2LjQgMjAuNyAtMTQuOTVRMjIgLTEzLjUgMjMuOSAtMTIuNjVRMjUuOCAtMTEuOCAyOC41IC0xMS44UTMxLjYgLTExLjggMzQuMjUgLTEzLjFRMzYuOSAtMTQuNCAzOC44IC0xNi42NVE0MC43IC0xOC45IDQxLjc1IC0yMS43NVE0Mi44IC0yNC42IDQyLjggLTI3LjhRNDIuOCAtMzIuNiAzOS45NSAtMzUuNDVRMzcuMSAtMzguMyAzMi4zIC0zOC4zUTI5IC0zOC4zIDI2LjQgLTM3UTIzLjggLTM1LjcgMjIgLTMzLjVRMjAuMiAtMzEuMyAxOS4yIC0yOC40UTE4LjIgLTI1LjUgMTguMiAtMjIuM1oiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTQ5LjAyNSA4MCkgc2NhbGUoMC45MzUzNSkgcm90YXRlKDApIj48cGF0aCBmaWxsPSIjRkZEMDY0IiBmaWxsLXJ1bGU9Im5vbnplcm8iIGQ9Ik0xLjEgMEw5LjggLTQ5LjhMMjUuOSAtNDkuOEwxNyAwWk0yOS4zIC02Ni41UTI5LjMgLTY0LjUgMjguNiAtNjIuOFEyNy45IC02MS4xIDI2LjY1IC01OS43NVEyNS40IC01OC40IDIzLjcgLTU3LjY1UTIyIC01Ni45IDIwIC01Ni45UTE2LjIgLTU2LjkgMTMuNzUgLTU5LjE1UTExLjMgLTYxLjQgMTEuMyAtNjQuOVExMS4zIC02OSAxNC4wNSAtNzEuNzVRMTYuOCAtNzQuNSAyMC44IC03NC41UTI0LjUgLTc0LjUgMjYuOSAtNzIuMlEyOS4zIC02OS45IDI5LjMgLTY2LjVaIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU3Ni4wMjQgODApIHNjYWxlKDAuOTM1MzUpIHJvdGF0ZSgwKSI+PHBhdGggZmlsbD0iI0ZGRDA2NCIgZmlsbC1ydWxlPSJub256ZXJvIiBkPSJNNDEuNCAtNjMuN1EzOS41IC02NC41IDM3LjIgLTY0LjVRMzUgLTY0LjUgMzMuNTUgLTYzLjdRMzIuMSAtNjIuOSAzMS4xIC02MS41NVEzMC4xIC02MC4yIDI5LjU1IC01OC41UTI5IC01Ni44IDI4LjcgLTU1LjFMMjcuOCAtNDkuOEwzOSAtNDkuOEwzNi45IC0zNy44TDI1LjkgLTM3LjhMMTkuMiAwTDMuNSAwTDEwLjIgLTM3LjhMMS4xIC0zNy44TDMuMiAtNDkuOEwxMiAtNDkuOEwxMyAtNTQuOVExMy44IC01OS4yIDE1LjMgLTYzLjNRMTYuOCAtNjcuNCAxOS41NSAtNzAuNTVRMjIuMyAtNzMuNyAyNi41IC03NS42UTMwLjcgLTc3LjUgMzYuOCAtNzcuNVEzOC44IC03Ny41IDQwLjggLTc3LjI1UTQyLjggLTc3IDQ0LjMgLTc2LjVaIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYwOC4xNjggODApIHNjYWxlKDAuOTM1MzUpIHJvdGF0ZSgwKSI+PHBhdGggZmlsbD0iI0ZGRDA2NCIgZmlsbC1ydWxlPSJub256ZXJvIiBkPSJNMSAtMzcuN0wzLjIgLTQ5LjhMMTEuMSAtNDkuOEwxMy40IC02M0wyOSAtNjNMMjYuNyAtNDkuOEwzNy4zIC00OS44TDM1LjEgLTM3LjdMMjQuOCAtMzcuN0wyMS4yIC0xOC4yUTIxLjEgLTE3LjUgMjEuMDUgLTE2Ljc1UTIxIC0xNiAyMSAtMTUuNVEyMSAtMTMgMjIuNCAtMTIuMVEyMy44IC0xMS4yIDI2LjIgLTExLjJRMjcuNCAtMTEuMiAyOC41NSAtMTEuNFEyOS43IC0xMS42IDMwLjYgLTExLjhMMjkuMSAtMC4zUTI3LjcgMC4zIDI1LjE1IDAuNzVRMjIuNiAxLjIgMjAuMyAxLjJRMTMuMSAxLjIgOC45NSAtMS43UTQuOCAtNC42IDQuOCAtMTAuOVE0LjggLTEyLjEgNC45NSAtMTMuNjVRNS4xIC0xNS4yIDUuNCAtMTYuNkw5LjIgLTM3LjdaIi8+PC9nPjwvZz48L2c+PC9zdmc+"></div>
         </div>
         <section class="claim-receipt" aria-labelledby="state" hidden>
-          <div class="claim-sender"><span class="avatar"><img src="/tools/hongbao/wish/nathan.jpg" alt=""></span><span>Nathan</span>发来的红包</div>
+          <div class="claim-sender"><span class="avatar"><img src="/tools/hongbao/wish/nathan.jpg" alt=""></span><span>Nathan 发来的红包</span></div>
           <div class="claim-paper">
             <div class="claim-asset"><img class="token" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNTAiIGZpbGw9IiM3NmI5MDAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOC41IDguNSkgc2NhbGUoMi42MjUpIiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNOC45NDggOC43OTh2LTEuNDNhNi43IDYuNyAwIDAgMSAuNDI0LS4wMThjMy45MjItLjEyNCA2LjQ5MyAzLjM3NCA2LjQ5MyAzLjM3NHMtMi43NzQgMy44NTEtNS43NSAzLjg1MWMtLjM5OCAwLS43ODctLjA2Mi0xLjE1OC0uMTg1di00LjM0NmMxLjUyOC4xODUgMS44MzcuODU3IDIuNzQ3IDIuMzg1bDIuMDQtMS43MTRzLTEuNDkyLTEuOTUyLTQtMS45NTJhNi4wMTYgNi4wMTYgMCAwIDAtLjc5Ni4wMzVtMC00LjczNXYyLjEzOGwuNDI0LS4wMjdjNS40NS0uMTg1IDkuMDEgNC40NyA5LjAxIDQuNDdzLTQuMDggNC45NjQtOC4zMyA0Ljk2NGMtLjM3IDAtLjczMy0uMDM1LTEuMDk1LS4wOTd2MS4zMjVjLjMuMDM1LjYxLjA2Mi45MS4wNjIgMy45NTcgMCA2LjgyLTIuMDIzIDkuNTkzLTQuNDA4LjQ1OS4zNzEgMi4zNCAxLjI2MyAyLjczIDEuNjUyLTIuNjMzIDIuMjA4LTguNzcyIDMuOTg0LTEyLjI1MyAzLjk4NC0uMzM1IDAtLjY1My0uMDE4LS45NzEtLjA1M3YxLjg2NEgyNFY0LjA2M3ptMCAxMC4zMjZ2MS4xMzFjLTMuNjU3LS42NTQtNC42NzMtNC40Ni00LjY3My00LjQ2czEuNzU4LTEuOTQ0IDQuNjczLTIuMjYydjEuMjM3SDguOTRjLTEuNTI4LS4xODYtMi43MyAxLjI0NS0yLjczIDEuMjQ1cy42OCAyLjQxMiAyLjczOSAzLjExTTIuNDU2IDEwLjlzMi4xNjQtMy4xOTcgNi41LTMuNTMzVjYuMjAxQzQuMTUzIDYuNTkgMCAxMC42NTMgMCAxMC42NTNzMi4zNSA2LjgwMiA4Ljk0OCA3LjQydi0xLjIzN2MtNC44NC0uNi02LjQ5Mi01LjkzNi02LjQ5Mi01LjkzNnoiLz48L2c+PHRleHQgeD0iNDkiIHk9IjczIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMTcuNSIgbGV0dGVyLXNwYWNpbmc9Ii0uNSI+TlZJRElBPC90ZXh0Pjwvc3ZnPgo=" alt=""><b>英伟达</b></div>
             <h1 id="state" aria-live="polite">每份红包</h1>
@@ -499,18 +511,64 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接指向 /open/8/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
+// 币安 App 的打开链接指向 /open/10/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
 // 只靠路径区分，不带 ? 参数，因为币安可能会丢掉参数。改完本页后运行 hongbao/publish.sh 同步过去。
-const page = 'https://rwaai.github.io/tools/hongbao/open/8/';
+const page = () => 'https://rwaai.github.io/tools/hongbao/open/10/' + (lang === 'en' ? 'en/' : '');
 const fromButton = location.pathname.includes('/open/');
-binance.href = 'https://app.binance.com/en/download?_dp=' + encodeURIComponent(btoa(
+const binanceLink = () => 'https://app.binance.com/en/download?_dp=' + encodeURIComponent(btoa(
   'bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=' + btoa('/pages/browser/index') +
-  '&startPageQuery=' + btoa('url=' + page + '&defaultChainId=56')));
+  '&startPageQuery=' + btoa('url=' + page() + '&defaultChainId=56')));
 const my = $('#my');
 const pill = $('.wallet-control');
 let claimedAt; // 本次打开后完成领取的时间
 const wallet = $('.wallet-toggle');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+// 语言：网址以 /en/ 结尾就是英文，默认中文。只靠路径区分，跳进币安或重新载入都不会丢。
+// 界面文字以中文为准，英文在这张表里按中文原文查找；改中文时要同时改这里。
+const EN = {
+  '语言':'Language', '连接钱包':'Connect wallet', '查看我的账户':'View my account', '断开连接':'Disconnect',
+  '返回红包封面':'Back to the cover', 'Nathan 发来的红包':'Red packet from Nathan', '新年快乐，万事胜意':'Happy New Year, wishing you all the best',
+  '打开红包':'Open the red packet', '英伟达':'NVIDIA', '每份红包':'Each red packet', '价值约 52.000 USDt':'Worth about 52.000 USDt',
+  '剩余 10 份 · 先到先得':'10 left · First come, first served', '已存入你的账户':'Added to your account', '演示':'Demo',
+  '在 Binance App 中打开':'Open in Binance App', '确认领取':'Confirm and claim', '12 月 30 日 19:15 前领取':'Claim by Dec 30, 19:15',
+  '本页不是 Binance 官方页面':'Not an official Binance page',
+  '演示页面，未实际发放。本页不是 Binance 官方页面':'Demo only, nothing was sent. Not an official Binance page',
+  '在网页中连接钱包领取':'Connect wallet on web', '连接钱包领取':'Connect wallet to claim', '您已领取':'You received', '查看资产账户':'View my account',
+  '没有读取到钱包地址，请重试。':'No wallet address was returned. Please try again.',
+  '钱包里已有一个待确认的请求，请到钱包里处理。':'A request is already waiting in your wallet. Please confirm it there.',
+  '钱包没有连接成功，请重试。':'The wallet did not connect. Please try again.',
+  '返回':'Back', '我的智能账户':'Smart account', '更多':'More', '总资产 (USDt)':'Total assets (USDt)', '隐藏金额':'Hide amounts', '资产盈亏':'P&L',
+  '充红包':'Top up', '提现':'Withdraw', '交易记录':'History', '发红包':'Send', '资产账户':'Assets', '收发记录':'Activity', '理财账户':'Earn',
+  '收到':'Received', '发出':'Sent', '全部':'All', '红包':'Red packets', '福袋':'Lucky bags', '红包详情':'Red packet details',
+  'NVDAB · 英伟达':'NVDAB · NVIDIA', '来自 Nathan':'From Nathan', '演示页面，没有真实资产。本页不是 Binance 官方页面':'Demo only, no real assets. Not an official Binance page',
+  '主导航':'Main navigation', '首页':'Home', '人生计划':'Life plan', '送礼':'Gifts', '我的':'Me', '暂无记录':'No records yet',
+};
+let lang = location.pathname.endsWith('/en/') ? 'en' : 'zh';
+const t = text => lang === 'en' ? EN[text] ?? text : text;
+const soon = text => lang === 'en' ? t(text) + ' coming soon' : text + '即将开放';
+// 记下页面里原有的中文，切换时按它重新填写。
+const texts = [];
+const walker = document.createTreeWalker($('#app'), NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) {
+  const node = walker.currentNode, zh = node.data.trim();
+  if (/[\u4e00-\u9fff]/.test(zh) && !node.parentElement.closest('[data-keep]')) texts.push([node, node.data, zh]);
+}
+const labels = [...document.querySelectorAll('#app [aria-label]')].map(node => [node, node.getAttribute('aria-label')]);
+function syncUrl() {
+  const base = location.pathname.replace(/en\/$/, '');
+  const path = base + (lang === 'en' ? 'en/' : '');
+  if (path !== location.pathname) history.replaceState(history.state, '', path + location.search);
+}
+function setLang(next) {
+  lang = next;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  document.documentElement.classList.toggle('en', lang === 'en');
+  for (const [node, raw, zh] of texts) node.data = raw.replace(zh, () => t(zh));
+  for (const [node, zh] of labels) node.setAttribute('aria-label', t(zh));
+  $('#my-record .tag').textContent = lang === 'en' ? 'Red packet' : '红包';
+  for (const item of document.querySelectorAll('[data-lang]')) item.setAttribute('aria-pressed', String(item.dataset.lang === lang));
+  binance.href = binanceLink();
+}
 let current = 'cover';
 let spinning;
 let address = '';
@@ -533,7 +591,7 @@ const listening = new WeakSet();
 async function getSource() {
   // 从按钮进到币安浏览器时，钱包可能还没注入，最多等 3 秒。
   for (let i = 0; fromButton && !injected() && i < 30; i++) await new Promise(done => setTimeout(done, 100));
-  source = injected() || await (await import('/tools/hongbao/wish/wallet.js?v=1')).provider();
+  source = injected() || await (await import('/tools/hongbao/wish/wallet.js?v=2')).provider(lang === 'en' ? 'en' : 'zh-CN');
   if (!listening.has(source)) {
     listening.add(source);
     const from = source;
@@ -545,7 +603,7 @@ async function getSource() {
 function setAddress(next) {
   address = /^0x[0-9a-fA-F]{40}$/.test(next || '') ? next : '';
   wallet.classList.toggle('on', !!address);
-  $('.wallet-text').textContent = address ? short(address) : '连接钱包';
+  $('.wallet-text').textContent = address ? short(address) : t('连接钱包');
   $('.wallet-control').hidden = current === 'cover' || !address; // 连接后才显示地址
   if (address) {
     wallet.setAttribute('aria-controls', 'wallet-dropdown');
@@ -574,11 +632,11 @@ async function connect() {
       setAddress(list?.[0]);
       if (!address) pending.clear();
       seen();
-      if (!address) walletError('没有读取到钱包地址，请重试。');
+      if (!address) walletError(t('没有读取到钱包地址，请重试。'));
     } catch (error) {
       pending.clear();
       console.warn('wallet', error);
-      walletError(error?.code === -32002 ? '钱包里已有一个待确认的请求，请到钱包里处理。' : '钱包没有连接成功，请重试。');
+      walletError(t(error?.code === -32002 ? '钱包里已有一个待确认的请求，请到钱包里处理。' : '钱包没有连接成功，请重试。'));
     } finally {
       busy = false;
       action.removeAttribute('aria-busy');
@@ -602,9 +660,9 @@ function choices(screen) {
   const two = screen === 'confirm' && !fromButton && !window.ethereum?.isBinance;
   binance.hidden = !two;
   $('.not-official').hidden = screen === 'cover';
-  $('.not-official').textContent = screen === 'success' ? '演示页面，未实际发放。本页不是 Binance 官方页面' : '本页不是 Binance 官方页面';
+  $('.not-official').textContent = t(screen === 'success' ? '演示页面，未实际发放。本页不是 Binance 官方页面' : '本页不是 Binance 官方页面');
   $('.claim-pocket').classList.toggle('two', two);
-  if (screen === 'confirm') $('.claim-label').textContent = address ? '确认领取' : two ? '在网页中连接钱包领取' : '连接钱包领取';
+  if (screen === 'confirm') $('.claim-label').textContent = t(address ? '确认领取' : two ? '在网页中连接钱包领取' : '连接钱包领取');
 }
 // 钱包可能稍晚才注入，1 秒后再检查一次。
 setTimeout(() => choices(current), 1000);
@@ -625,6 +683,7 @@ function render(next) {
   if (mine) $('.my-more').before(pill); else $('.site-bar').append(pill);
   $('[data-account]').hidden = mine || !claimedAt;
   $('#toast').hidden = true;
+  $('.lang').hidden = !cover;
   $('#siteHeader').hidden = cover || mine; // 封面只留红包
   $('.wallet-control').hidden = cover || !address;
   $('.claim-back').hidden = next !== 'confirm';
@@ -635,8 +694,8 @@ function render(next) {
   $('#wallet-icon').style.display = success ? 'none' : '';
   $('#remaining').hidden = success;
   $('#deposited').hidden = !success;
-  $('#state').textContent = success ? '您已领取' : '每份红包';
-  $('.claim-label').textContent = success ? '查看资产账户' : '连接钱包领取';
+  $('#state').textContent = t(success ? '您已领取' : '每份红包');
+  $('.claim-label').textContent = t(success ? '查看资产账户' : '连接钱包领取');
   choices(next);
   if (!reduced.matches && current === 'cover' && next === 'confirm') {
     $('.claim-paper').animate([{transform:'translateY(12%)',opacity:.25},{transform:'none',opacity:1}],
@@ -655,8 +714,18 @@ function advance(next) {
 // Every fresh visit, including a copied URL, starts at the closed envelope.
 history.replaceState({screen:'cover'},'');
 window.addEventListener('popstate', event => {
+  syncUrl();
   const state = event.state?.screen;
   render(['confirm','success','account'].includes(state) ? state : 'cover');
+});
+setLang(lang);
+$('.lang').addEventListener('click', event => {
+  const next = event.target.closest('button')?.dataset.lang;
+  if (!next || next === lang) return;
+  setLang(next);
+  syncUrl();
+  choices(current);
+  paint();
 });
 coin.addEventListener('click', () => {
   if (current !== 'cover' || spinning) return;
@@ -682,7 +751,7 @@ const view = {tab:'收发记录', way:'收到', kind:'红包'};
 let secret = false;
 function stamp() {
   const d = claimedAt, n = x => String(x).padStart(2, '0');
-  $('#my-record time').textContent = `${d.getFullYear()}.${n(d.getMonth() + 1)}.${n(d.getDate())} ${n(d.getHours())}:${n(d.getMinutes())}`;
+  $('#my-record time').textContent = lang === 'en' ? `${d.toLocaleString('en-US', {month:'short'})} ${d.getDate()}, ${d.getFullYear()} ${n(d.getHours())}:${n(d.getMinutes())}` : `${d.getFullYear()}.${n(d.getMonth() + 1)}.${n(d.getDate())} ${n(d.getHours())}:${n(d.getMinutes())}`;
 }
 function paint() {
   for (const group of document.querySelectorAll('[data-group]'))
@@ -694,7 +763,7 @@ function paint() {
   $('#my-records').hidden = !records;
   $('#my-record').hidden = !found;
   $('#my-empty').hidden = found;
-  $('#my-empty').textContent = records ? '暂无记录' : view.tab + '即将开放';
+  $('#my-empty').textContent = records ? t('暂无记录') : soon(view.tab);
 }
 let toastTimer;
 my.addEventListener('click', event => {
@@ -702,7 +771,7 @@ my.addEventListener('click', event => {
   const group = item?.parentElement.dataset.group;
   if (group) { view[group] = item.dataset.value; paint(); }
   else if (item?.dataset.soon) {
-    $('#toast').textContent = item.dataset.soon + '即将开放';
+    $('#toast').textContent = soon(item.dataset.soon);
     $('#toast').hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 1800);

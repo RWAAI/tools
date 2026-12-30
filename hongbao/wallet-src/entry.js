@@ -1,10 +1,10 @@
 import { Buffer } from 'buffer';
 globalThis.Buffer ||= Buffer;
-let instance;
-export async function provider() {
-  if (!instance) {
+const instances = {};
+export async function provider(lng = 'zh-CN') {
+  if (!instances[lng]) {
     const { getProvider } = await import('@binance/w3w-ethereum-provider');
-    instance = getProvider({ chainId: 56, lng: 'zh-CN', showQrCodeModal: true });
+    instances[lng] = getProvider({ chainId: 56, lng, showQrCodeModal: true });
   }
-  return instance;
+  return instances[lng];
 }
