@@ -388,7 +388,6 @@ body:not(.plain) .my-menu {display:none}
 .in-binance .my-bottom {display:none}
 .in-binance #toast {bottom:32px}
 #toast {position:fixed;z-index:9;left:50%;bottom:calc(96px + var(--bottom));transform:translateX(-50%);max-width:calc(100vw - 48px);padding:10px 18px;border-radius:14px;background:#0b1633ee;color:#fff;font-size:14px;text-align:center;width:max-content}
-@media (max-width:359px) {.my-mark {height:50%;right:4%}}
 #my .my-chips button {white-space:nowrap}
 @media (max-width:359px) {.my-mark {top:62%} .en .my-chips {gap:7px} .en #my .my-chips button {padding:0 13px} .en #my-record .row:first-child {font-size:12.5px;gap:4px} .en #my-record .tag {font-size:11px;padding:4px 5px}}
 /* 拆开后红包靠近上方的 logo */
@@ -403,6 +402,48 @@ body:not(.plain) .my-menu {display:none}
 .en .packet-note {font-size:6.6cqw}
 .en #workspace .claim-status {gap:1.2cqw}
 .en #my-record .row {gap:6px}
+/* 账户页按 Nathan 移动版原稿的尺寸对齐（bStocks.gift-Mobile，42 群发红包收到记录） */
+#my {--pad:max(4.8vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+@media (min-width:480px) {#my {--pad:23px}}
+.my-card {margin-top:10px;background:radial-gradient(ellipse 65% 130% at 94% 10%,#344774 0%,transparent 78%),linear-gradient(115deg,#0b1735,#192949);box-shadow:0 6px 14px #0a173014;padding:9px 18px 15px;border-radius:21px}
+.my-label,.my-gain {font-size:13px;font-weight:480;color:#d4dbed}
+.my-label {min-height:34px}
+#my-eye {width:42px;height:42px}
+#my-eye svg {width:20px;height:20px}
+.my-total {margin:0;font-size:clamp(34px,10vw,40px);line-height:1.24;font-weight:680;letter-spacing:-.035em}
+.my-gain {margin-top:6px}
+.my-gain b {margin-left:9px;font-weight:570}
+.my-mark {right:7%;top:17%;width:76px;height:auto;transform:rotate(12deg);filter:drop-shadow(0 2px #d38827) drop-shadow(0 7px 12px #06102a66)}
+.my-lines {display:none}
+.my-card:before {content:"";position:absolute!important;inset:0;pointer-events:none;background:repeating-radial-gradient(ellipse 65% 116% at 110% 131%,transparent 0 8px,#d3deff29 8.5px 9px,transparent 9.5px 12px);-webkit-mask-image:linear-gradient(112deg,transparent 40%,#000 100%);mask-image:linear-gradient(112deg,transparent 40%,#000 100%)}
+.my-actions {padding:11px 8.4px 13px}
+#my .my-actions button {gap:5px;font-size:13px;font-weight:560}
+.my-actions i {width:42px;height:42px}
+.my-actions svg {width:24px;height:24px}
+.my-actions .green {background:#e3f7f0;color:#097a60}
+.my-actions .blue {background:#eaf1ff;color:#365eb0}
+.my-actions .red {background:#ffebe6;color:#c63223}
+#my .my-tabs button {min-height:47px;font-size:clamp(14px,4vw,16px);color:#666e80}
+#my .my-tabs [aria-pressed=true] {color:var(--ink);font-weight:680}
+.my-tabs [aria-pressed=true]:after {width:58px;margin-left:-29px}
+.my-body {padding-top:12px}
+.my-segment {border-radius:14px;background:#f4f6fa}
+#my .my-segment button {min-height:44px;border-radius:11px;font-size:14px;font-weight:600;color:#667088}
+#my .my-segment [aria-pressed=true] {font-weight:600}
+.my-chips {gap:8px;margin:12px 0 6px}
+#my .my-chips button {height:32px;padding:0 14px;font-size:13px;font-weight:400;background:#f4f6fa;color:#616c84}
+.my-chips button:before {inset:-6px 0}
+#my .my-chips [aria-pressed=true] {background:#fff2c4;color:#805211;font-weight:650}
+#my-record {padding:11px 0!important}
+#my-record .row {gap:7px;font-size:14px}
+#my-record .row b {font-weight:650}
+#my-record .row .sum {font-size:13px}
+#my-record svg {width:13px;height:13px}
+#my-record .tag {padding:3px 6px;font-size:11px;font-weight:650;color:#345899;background:#eaf1ff}
+#my-record .small {margin-top:6px;font-size:12px;color:#67728b}
+#my .my-bottom button {font-size:12px;font-weight:550;color:#686f82;gap:4px}
+#my .my-bottom [aria-current] {color:#0b1633;font-weight:700}
+.my-bottom svg {width:24px;height:24px}
 </style>
 </head>
 <body>
@@ -475,7 +516,7 @@ body:not(.plain) .my-menu {display:none}
       </div>
       <div class="oneExpiry">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
-        12 月 30 日 19:15 前领取
+        <span id="deadline" data-keep></span>
       </div>
       <p id="wallet-error" role="alert" hidden></p>
       <p class="demo-line here-line" hidden>如果没有自动打开其他浏览器，请再点一次，直接在这里连接。</p>
@@ -503,7 +544,7 @@ body:not(.plain) .my-menu {display:none}
         <div class="my-segment" data-group="way"><button type="button" data-value="收到">收到</button><button type="button" data-value="发出">发出</button></div>
         <div class="my-chips" data-group="kind"><button type="button" data-value="全部">全部</button><button type="button" data-value="红包">红包</button><button type="button" data-value="福袋">福袋</button></div>
         <button type="button" id="my-record" data-soon="红包详情">
-          <span class="row"><span class="tag">红包</span><b>NVDAB · 英伟达</b><b class="sum"><span data-money="52.000"></span> USDt</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          <span class="row"><span class="tag">群发红包</span><b>NVDAB · 英伟达</b><b class="sum"><span data-money="52.000"></span> USDt</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           <span class="row small"><span>来自 Nathan</span><time></time></span>
         </button>
       </div>
@@ -527,13 +568,13 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接指向 /open/21/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
+// 币安 App 的打开链接指向 /open/22/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
 // 只靠路径区分，不带 ? 参数，因为币安可能会丢掉参数。改完本页后运行 hongbao/publish.sh 同步过去。
-const page = () => 'https://rwaai.github.io/tools/hongbao/open/21/' + (lang === 'en' ? 'en/' : '');
+const page = () => 'https://rwaai.github.io/tools/hongbao/open/22/' + (lang === 'en' ? 'en/' : '');
 const fromButton = location.pathname.includes('/open/');
 // “在网页中连接钱包领取”：手机上先调起 Chrome，没有 Chrome 再调起 Safari（iPhone），都打不开就留在当前浏览器连接。
-// 目标是 /web/21/：同一个页面，直接显示已拆开的红包，只有一个连接按钮，不再跳转。
-const webPage = () => 'rwaai.github.io/tools/hongbao/web/21/' + (lang === 'en' ? 'en/' : '');
+// 目标是 /web/22/：同一个页面，直接显示已拆开的红包，只有一个连接按钮，不再跳转。
+const webPage = () => 'rwaai.github.io/tools/hongbao/web/22/' + (lang === 'en' ? 'en/' : '');
 const fromWeb = location.pathname.includes('/web/');
 const ua = navigator.userAgent;
 const android = /Android/.test(ua);
@@ -592,7 +633,7 @@ const EN = {
   'Nathan 发来的红包':'Red packet from Nathan', '新年快乐，万事胜意':'Happy New Year, wishing you all the best',
   '打开红包':'Open the red packet', '開':'OPEN', '英伟达':'NVIDIA', '每份红包':'Each red packet', '价值约 52.000 USDt':'Worth about 52.000 USDt',
   '剩余 10 份 · 先到先得':'10 left · First come, first served', '已存入你的账户':'Added to your account', '演示':'Demo',
-  '在 Binance App 中打开':'Open in Binance App', '确认领取':'Confirm and claim', '12 月 30 日 19:15 前领取':'Claim by Dec 30, 19:15',
+  '在 Binance App 中打开':'Open in Binance App', '确认领取':'Confirm and claim', 
   '演示页面，未实际发放':'Demo only, nothing was sent',
   '在网页中连接钱包领取':'Connect wallet on web', '在当前浏览器连接钱包':'Connect in this browser',
   '如果没有自动打开其他浏览器，请再点一次，直接在这里连接。':'If another browser did not open, tap again to connect right here.', '连接钱包领取':'Connect wallet to claim', '您已领取':'You received', '查看资产账户':'View my account',
@@ -621,13 +662,20 @@ function syncUrl() {
   const path = base + (lang === 'en' ? 'en/' : '');
   if (path !== location.pathname) history.replaceState(history.state, '', path + location.search);
 }
+// 演示红包按原稿的规则：24 小时内领取。
+const closes = new Date(Date.now() + 864e5);
+function deadline() {
+  const time = [closes.getHours(), closes.getMinutes()].map(x => String(x).padStart(2, '0')).join(':');
+  return lang === 'en' ? `Claim by ${closes.toLocaleString('en-US', {month:'short', day:'numeric'})}, ${time}` : `${closes.getMonth() + 1} 月 ${closes.getDate()} 日 ${time} 前领取`;
+}
 function setLang(next) {
   lang = next;
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   document.documentElement.classList.toggle('en', lang === 'en');
   for (const [node, raw, zh] of texts) node.data = raw.replace(zh, () => t(zh));
   for (const [node, zh] of labels) node.setAttribute('aria-label', t(zh));
-  $('#my-record .tag').textContent = lang === 'en' ? 'Red packet' : '红包';
+  $('#my-record .tag').textContent = lang === 'en' ? 'Group' : '群发红包';
+  $('#deadline').textContent = deadline();
   for (const item of document.querySelectorAll('[data-lang]')) item.setAttribute('aria-pressed', String(item.dataset.lang === lang));
   binance.href = binanceLink();
 }
