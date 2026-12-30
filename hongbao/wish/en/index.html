@@ -380,7 +380,13 @@ body.plain {background:#fff}
 #toast {position:fixed;z-index:9;left:50%;bottom:calc(96px + var(--bottom));transform:translateX(-50%);max-width:calc(100vw - 48px);padding:10px 18px;border-radius:14px;background:#0b1633ee;color:#fff;font-size:14px;text-align:center;width:max-content}
 @media (max-width:359px) {.my-bar .wallet-dot {display:none} #my-title {font-size:16px} .my-mark {height:50%;right:4%}}
 #my .my-chips button {white-space:nowrap}
-@media (max-width:359px) {.my-mark {top:62%} .en .my-chips {gap:7px} .en #my .my-chips button {padding:0 13px} .en #my-record .row:first-child {font-size:12.5px;gap:4px} .en #my-record .tag {font-size:11px;padding:4px 5px}}
+@media (max-width:359px) {.in-binance #my .my-nav button {padding:0 7px!important;gap:4px} .my-mark {top:62%} .en .my-chips {gap:7px} .en #my .my-chips button {padding:0 13px} .en #my-record .row:first-child {font-size:12.5px;gap:4px} .en #my-record .tag {font-size:11px;padding:4px 5px}}
+/* 手机币安 App 内：币安自己有底部导航，我们的四个入口改放页面最上方。删掉这一段就恢复成底部导航 */
+.in-binance .my-nav {position:static;order:-1;display:flex;justify-content:space-between;gap:2px;margin:0;padding:5px calc(var(--pad) - 10px);border:0;background:#f4f5f9}
+.in-binance #my .my-nav button {display:flex;align-items:center;gap:5px;min-height:44px;padding:0 10px!important;font-size:13px;white-space:nowrap}
+.in-binance .my-nav svg {width:17px;height:17px}
+.in-binance .my-bar {padding-top:8px}
+.in-binance #toast {bottom:28px}
 /* 语言切换 */
 .lang {position:absolute;z-index:4;top:calc(var(--top) + 8px);right:var(--edge);display:flex;padding:3px;border-radius:24px;background:#34200812}
 .lang button {position:relative;min-width:46px;height:32px;padding:0 11px!important;border-radius:20px;font-size:13px!important;color:#626777!important}
@@ -511,9 +517,9 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接指向 /open/12/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
+// 币安 App 的打开链接指向 /open/13/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
 // 只靠路径区分，不带 ? 参数，因为币安可能会丢掉参数。改完本页后运行 hongbao/publish.sh 同步过去。
-const page = () => 'https://rwaai.github.io/tools/hongbao/open/12/' + (lang === 'en' ? 'en/' : '');
+const page = () => 'https://rwaai.github.io/tools/hongbao/open/13/' + (lang === 'en' ? 'en/' : '');
 const fromButton = location.pathname.includes('/open/');
 const binanceLink = () => 'https://app.binance.com/en/download?_dp=' + encodeURIComponent(btoa(
   'bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=' + btoa('/pages/browser/index') +
@@ -656,6 +662,7 @@ function menu(open) {
 }
 // 领取前显示两个按钮；已经在 Binance 钱包浏览器里时只留一个。
 function choices(screen) {
+  document.documentElement.classList.toggle('in-binance', !!window.ethereum?.isBinance && /Android|iPhone|iPad|iPod/.test(navigator.userAgent));
   const two = screen === 'confirm' && !fromButton && !window.ethereum?.isBinance;
   binance.hidden = !two;
   $('.demo-line').hidden = screen !== 'success';
