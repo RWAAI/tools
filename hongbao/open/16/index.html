@@ -568,13 +568,13 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接指向 /open/22/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
+// 币安 App 的打开链接指向 /open/24/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
 // 只靠路径区分，不带 ? 参数，因为币安可能会丢掉参数。改完本页后运行 hongbao/publish.sh 同步过去。
-const page = () => 'https://rwaai.github.io/tools/hongbao/open/22/' + (lang === 'en' ? 'en/' : '');
+const page = () => 'https://rwaai.github.io/tools/hongbao/open/24/' + (lang === 'en' ? 'en/' : '');
 const fromButton = location.pathname.includes('/open/');
 // “在网页中连接钱包领取”：手机上先调起 Chrome，没有 Chrome 再调起 Safari（iPhone），都打不开就留在当前浏览器连接。
-// 目标是 /web/22/：同一个页面，直接显示已拆开的红包，只有一个连接按钮，不再跳转。
-const webPage = () => 'rwaai.github.io/tools/hongbao/web/22/' + (lang === 'en' ? 'en/' : '');
+// 目标是 /web/24/：同一个页面，直接显示已拆开的红包，只有一个连接按钮，不再跳转。
+const webPage = () => 'rwaai.github.io/tools/hongbao/web/24/' + (lang === 'en' ? 'en/' : '');
 const fromWeb = location.pathname.includes('/web/');
 const ua = navigator.userAgent;
 const android = /Android/.test(ua);
@@ -630,7 +630,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // 界面文字以中文为准，英文在这张表里按中文原文查找；改中文时要同时改这里。
 const EN = {
   '语言':'Language', '连接钱包':'Connect wallet', '查看我的账户':'View my account', '断开连接':'Disconnect',
-  'Nathan 发来的红包':'Red packet from Nathan', '新年快乐，万事胜意':'Happy New Year, wishing you all the best',
+  'Nathan 发来的红包':'Red packet from Nathan', '新年快乐，万事胜意':'Happy New Year',
   '打开红包':'Open the red packet', '開':'OPEN', '英伟达':'NVIDIA', '每份红包':'Each red packet', '价值约 52.000 USDt':'Worth about 52.000 USDt',
   '剩余 10 份 · 先到先得':'10 left · First come, first served', '已存入你的账户':'Added to your account', '演示':'Demo',
   '在 Binance App 中打开':'Open in Binance App', '确认领取':'Confirm and claim', 
