@@ -314,11 +314,9 @@ button:active {transform:translateY(1px)}
 /* Keep the prototype context outside the envelope on all three screens. */
 #siteHeader {position:relative;z-index:3}
 .notice {margin:0;color:#774b20;font-size:.875rem;font-weight:500;line-height:1.5}
-#siteHeader .notice {text-align:center;position:absolute;inset:100% 0 auto}
 #account .notice {margin-top:6px}
 #account .account-id {font-variant-numeric:tabular-nums}
 @media (max-height:780px), (max-width:360px) {
-  #siteHeader .notice {position:static}
   #app {--claim-width:min(390px,100vw - 2 * var(--edge),max(260px,(100svh - var(--bar) - 96px - var(--top) - var(--bottom)) * 2 / 3))}
 }
 
@@ -337,7 +335,7 @@ a.claim-cta svg {width:21px;height:21px;flex:none;stroke-width:1.85}
 </head>
 <body>
 <div id="app">
-  <header id="siteHeader">
+  <header id="siteHeader" hidden>
     <div class="site-bar">
       <div class="brand" role="img" aria-label="bStocks.gift">
         <svg viewBox="12 1 76 98" aria-hidden="true"><image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHBhdGggZmlsbD0iI0U2QTIwQSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTIgMTkgQzEyIC00IDQwIC00IDUwIDE5IEM2MSAtNCA4OCAtMiA4OCAxNiBDODggMjQgODIgMzAgNzQgMzMgSDU5IEM3MyAyNyA3NyAyMiA3NyAxNyBDNzcgNyA2MyAxMCA1NSAzMyBDNzMgMzUgODcgNDcgODcgNjQgQzg3IDg0IDcwIDk4IDQ5IDk4IEMyOCA5OCAxMiA4NCAxMiA2MlogTTI1IDE4IEMyNSAyNSAzMyAzMCA0NSAzMyBDNDIgMjAgMzUgMTIgMzAgMTIgQzI3IDEyIDI1IDE0IDI1IDE4IFogTTQyLjg2NyA0Ni41OTggUTQ0LjIgNDEuODAyIDQ1LjUzMyA0Ni41OTggQzQ4LjY2OSA1Ny45MzQgNTEuNzg1IDYxLjI0OCA2Mi40NDUgNjQuNTgzIFE2Ni45NTUgNjYgNjIuNDQ1IDY3LjQxNyBDNTEuNzg1IDcwLjc1MiA0OC42NjkgNzQuMDY2IDQ1LjUzMyA4NS40MDIgUTQ0LjIgOTAuMTk4IDQyLjg2NyA4NS40MDIgQzM5LjczMSA3NC4wNjYgMzYuNjE1IDcwLjc1MiAyNS45NTUgNjcuNDE3IFEyMS40NDUgNjYgMjUuOTU1IDY0LjU4MyBDMzYuNjE1IDYxLjI0OCAzOS43MzEgNTcuOTM0IDQyLjg2NyA0Ni41OTggWiBNNjIuOTAyIDQxLjM3OCBRNjMuNSAzOS4yMjIgNjQuMDk4IDQxLjM3OCBDNjUuNTA2IDQ2LjQ3NCA2Ni45MDQgNDcuOTY0IDcxLjY4OCA0OS40NjMgUTczLjcxMiA1MC4xIDcxLjY4OCA1MC43MzcgQzY2LjkwNCA1Mi4yMzYgNjUuNTA2IDUzLjcyNiA2NC4wOTggNTguODIyIFE2My41IDYwLjk3OCA2Mi45MDIgNTguODIyIEM2MS40OTQgNTMuNzI2IDYwLjA5NiA1Mi4yMzYgNTUuMzEyIDUwLjczNyBRNTMuMjg4IDUwLjEgNTUuMzEyIDQ5LjQ2MyBDNjAuMDk2IDQ3Ljk2NCA2MS40OTQgNDYuNDc0IDYyLjkwMiA0MS4zNzggWiIvPjwvc3ZnPg==" width="100" height="100"/></svg>
@@ -351,7 +349,6 @@ a.claim-cta svg {width:21px;height:21px;flex:none;stroke-width:1.85}
         <div id="wallet-dropdown" hidden><button type="button" data-account>查看我的账户</button><button type="button" id="disconnect">断开连接</button></div>
       </div>
     </div>
-    <p class="notice" id="context">仅供预览，没有可领取的红包。</p>
   </header>
   <main id="workspace" class="receiving">
     <div class="claim-shell">
@@ -403,7 +400,7 @@ a.claim-cta svg {width:21px;height:21px;flex:none;stroke-width:1.85}
         12 月 30 日 19:15 前领取
       </div>
       <p id="wallet-error" role="alert" hidden></p>
-      <p class="not-official" hidden>本页不是 Binance 官方页面</p>
+      <p class="not-official" id="context" hidden>本页不是 Binance 官方页面</p>
     </div>
   </main>
   <dialog id="account" aria-labelledby="account-title">
@@ -437,6 +434,14 @@ const short = a => a.slice(0, 6) + '…' + a.slice(-4);
 // Binance 钱包浏览器或浏览器插件自带的 provider；没有时用 Binance 官方 SDK（电脑扫码、手机唤起 App）。
 const injected = () => window.ethereum?.isBinance ? window.ethereum
   : window.binancew3w?.isExtension ? window.binancew3w.ethereum : null;
+// 记住“正在去 App 确认”，5 分钟内有效；回到页面并连接成功后就清掉。
+const pending = {
+  set() { try { sessionStorage.setItem('connecting', Date.now()); } catch {} },
+  clear() { try { sessionStorage.removeItem('connecting'); } catch {} },
+  recent() { try { return Date.now() - Number(sessionStorage.getItem('connecting') || 0) < 300000; } catch { return false; } },
+};
+const seen = () => { if (address && document.visibilityState === 'visible') pending.clear(); };
+document.addEventListener('visibilitychange', seen);
 const listening = new WeakSet();
 async function getSource() {
   source = injected() || await (await import('./wallet.js?v=1')).provider();
@@ -473,12 +478,16 @@ async function connect() {
   walletError('');
   if (!address) {
     busy = true;
+    pending.set();
     action.setAttribute('aria-busy', 'true');
     try {
       const list = await (await getSource()).request({method:'eth_requestAccounts'});
       setAddress(list?.[0]);
+      if (!address) pending.clear();
+      seen();
       if (!address) walletError('没有读取到钱包地址，请重试。');
     } catch (error) {
+      pending.clear();
       console.warn('wallet', error);
       walletError(error?.code === -32002 ? '钱包里已有一个待确认的请求，请到钱包里处理。' : '钱包没有连接成功，请重试。');
     } finally {
@@ -512,6 +521,7 @@ function render(next) {
   menu(false);
   const cover = next === 'cover';
   const success = next === 'success';
+  $('#siteHeader').hidden = cover; // 封面只留红包
   $('.wallet-control').hidden = cover || !address;
   $('.claim-back').hidden = next !== 'confirm';
   $('.packet').hidden = !cover;
@@ -574,15 +584,23 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Tab') document.body.classList.add('kbd');
   if (event.key === 'Escape' && !$('#wallet-dropdown').hidden) { menu(false); wallet.focus(); }
 });
-// 刷新页面后恢复之前的连接，不弹出任何请求。
+// 每次重新打开都从未连接开始，不恢复以前的连接。
+// 唯一例外：手机去币安 App 确认时，浏览器可能在后台重载本页，这时接着完成刚才那次连接。
 (async () => {
+  const resume = pending.recent();
+  pending.clear();
   let saved = false;
-  try { saved = !!localStorage.getItem('connect-session'); } catch {}
-  await new Promise(done => setTimeout(done, 1000));
-  if (busy || address || !(injected() || saved)) return;
+  try {
+    saved = !!localStorage.getItem('connect-session');
+    if (saved && !resume) localStorage.removeItem('connect-session');
+  } catch {}
+  if (!saved || !resume || injected()) return;
   try {
     const list = await (await getSource()).request({method:'eth_accounts'});
-    if (!busy && list?.[0]) setAddress(list[0]);
+    if (busy || address || !list?.[0]) return;
+    setAddress(list[0]);
+    if (current === 'cover') advance('confirm');
+    if (address && current === 'confirm') advance('success');
   } catch (error) { console.warn('wallet', error); }
 })();
 </script>
