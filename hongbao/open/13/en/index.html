@@ -478,6 +478,7 @@ body:not(.plain) .my-menu {display:none}
         12 月 30 日 19:15 前领取
       </div>
       <p id="wallet-error" role="alert" hidden></p>
+      <p class="demo-line here-line" hidden>如果没有自动打开其他浏览器，请再点一次，直接在这里连接。</p>
       <p class="demo-line" hidden>演示页面，未实际发放</p>
     </div>
   </main>
@@ -526,10 +527,57 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
-// 币安 App 的打开链接指向 /open/20/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
+// 币安 App 的打开链接指向 /open/21/：内容和本页相同，但直接显示已拆开的红包，不用再开一次。
 // 只靠路径区分，不带 ? 参数，因为币安可能会丢掉参数。改完本页后运行 hongbao/publish.sh 同步过去。
-const page = () => 'https://rwaai.github.io/tools/hongbao/open/20/' + (lang === 'en' ? 'en/' : '');
+const page = () => 'https://rwaai.github.io/tools/hongbao/open/21/' + (lang === 'en' ? 'en/' : '');
 const fromButton = location.pathname.includes('/open/');
+// “在网页中连接钱包领取”：手机上先调起 Chrome，没有 Chrome 再调起 Safari（iPhone），都打不开就留在当前浏览器连接。
+// 目标是 /web/21/：同一个页面，直接显示已拆开的红包，只有一个连接按钮，不再跳转。
+const webPage = () => 'rwaai.github.io/tools/hongbao/web/21/' + (lang === 'en' ? 'en/' : '');
+const fromWeb = location.pathname.includes('/web/');
+const ua = navigator.userAgent;
+const android = /Android/.test(ua);
+const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const telegram = !!window.TelegramWebviewProxy;
+const isChrome = !telegram && (/CriOS\//.test(ua) || (android && (navigator.userAgentData
+  ? navigator.userAgentData.brands.some(item => item.brand === 'Google Chrome')
+  : /Chrome\//.test(ua) && !/; wv\)|Version\/|SamsungBrowser|EdgA|OPR\/|Firefox|MiuiBrowser|HuaweiBrowser|UCBrowser|MicroMessenger/.test(ua))));
+const isSafari = ios && !telegram && 'standalone' in navigator && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPT\//.test(ua);
+let stayHere = false; // 已经试过调起其他浏览器，再点就在这里连接
+let attempt = 0;
+// 网页无法知道手机装没装 Chrome，只能看页面有没有退到后台。出现系统提示框（失去焦点）也算，避免接着又跳 Safari。
+function leaveFor(url) {
+  return new Promise(done => {
+    let left = false;
+    const start = Date.now();
+    const mark = () => { left = true; };
+    const hidden = () => { if (document.visibilityState === 'hidden') left = true; };
+    document.addEventListener('visibilitychange', hidden);
+    addEventListener('pagehide', mark);
+    addEventListener('blur', mark);
+    setTimeout(() => {
+      document.removeEventListener('visibilitychange', hidden);
+      removeEventListener('pagehide', mark);
+      removeEventListener('blur', mark);
+      done(left || Date.now() - start > 4000); // 计时明显变慢，说明页面曾在后台暂停
+    }, 2500);
+    try { location.href = url; } catch (error) { console.warn('browser', error); }
+  });
+}
+async function openBrowser() {
+  const mine = ++attempt;
+  stayHere = true;
+  try { sessionStorage.setItem('stay-here', Date.now()); } catch {}
+  if (android) {
+    await leaveFor('intent://' + webPage() + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+      encodeURIComponent('https://' + webPage()) + ';end');
+  } else {
+    const left = await leaveFor('googlechromes://' + webPage());
+    if (mine !== attempt || current !== 'confirm') return;
+    if (!left && !isSafari) await leaveFor('x-safari-https://' + webPage());
+  }
+  if (mine === attempt) choices(current);
+}
 const binanceLink = () => 'https://app.binance.com/en/download?_dp=' + encodeURIComponent(btoa(
   'bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=' + btoa('/pages/browser/index') +
   '&startPageQuery=' + btoa('url=' + page() + '&defaultChainId=56')));
@@ -546,7 +594,8 @@ const EN = {
   '剩余 10 份 · 先到先得':'10 left · First come, first served', '已存入你的账户':'Added to your account', '演示':'Demo',
   '在 Binance App 中打开':'Open in Binance App', '确认领取':'Confirm and claim', '12 月 30 日 19:15 前领取':'Claim by Dec 30, 19:15',
   '演示页面，未实际发放':'Demo only, nothing was sent',
-  '在网页中连接钱包领取':'Connect wallet on web', '连接钱包领取':'Connect wallet to claim', '您已领取':'You received', '查看资产账户':'View my account',
+  '在网页中连接钱包领取':'Connect wallet on web', '在当前浏览器连接钱包':'Connect in this browser',
+  '如果没有自动打开其他浏览器，请再点一次，直接在这里连接。':'If another browser did not open, tap again to connect right here.', '连接钱包领取':'Connect wallet to claim', '您已领取':'You received', '查看资产账户':'View my account',
   '没有读取到钱包地址，请重试。':'No wallet address was returned. Please try again.',
   '钱包里已有一个待确认的请求，请到钱包里处理。':'A request is already waiting in your wallet. Please confirm it there.',
   '钱包没有连接成功，请重试。':'The wallet did not connect. Please try again.',
@@ -674,14 +723,16 @@ function menu(open) {
   $('#wallet-dropdown').hidden = !open;
   if (open) navMenu(false);
 }
+let two = false;
 // 领取前显示两个按钮；已经在 Binance 钱包浏览器里时只留一个。
 function choices(screen) {
   document.documentElement.classList.toggle('in-binance', !!window.ethereum?.isBinance && /Android|iPhone|iPad|iPod/.test(navigator.userAgent));
-  const two = screen === 'confirm' && !fromButton && !window.ethereum?.isBinance;
+  two = screen === 'confirm' && !fromButton && !fromWeb && !window.ethereum?.isBinance;
   binance.hidden = !two;
-  $('.demo-line').hidden = screen !== 'success';
+  $('.demo-line:not(.here-line)').hidden = screen !== 'success';
+  $('.here-line').hidden = !(two && stayHere && !address);
   $('.claim-pocket').classList.toggle('two', two);
-  if (screen === 'confirm') $('.claim-label').textContent = t(address ? '确认领取' : two ? '在网页中连接钱包领取' : '连接钱包领取');
+  if (screen === 'confirm') $('.claim-label').textContent = t(address ? '确认领取' : two ? (stayHere ? '在当前浏览器连接钱包' : '在网页中连接钱包领取') : '连接钱包领取');
 }
 // 钱包可能稍晚才注入，1 秒后再检查一次。
 setTimeout(() => choices(current), 1000);
@@ -758,7 +809,10 @@ function showAccount() {
   if (current === 'success') advance('account');
 }
 action.addEventListener('click', event => {
-  if (current === 'confirm') connect();
+  if (current === 'confirm') {
+    if (two && !address && !stayHere && (android || ios) && !isChrome) openBrowser();
+    else { attempt++; connect(); choices(current); }
+  }
   else if (current === 'success' && event.detail < 2) showAccount();
 });
 
@@ -821,7 +875,13 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('#my-nav').hidden) { navMenu(false); $('#my-menu-toggle').focus(); }
   if (event.key === 'Escape' && !$('#wallet-dropdown').hidden) { menu(false); wallet.focus(); }
 });
-if (fromButton) advance('confirm');
+if (fromButton || fromWeb) advance('confirm');
+else {
+  // 有的内置浏览器跳转失败会显示错误页，返回时会重新载入：这时直接回到已拆开的红包，在这里连接。
+  let tried = 0;
+  try { tried = Number(sessionStorage.getItem('stay-here') || 0); sessionStorage.removeItem('stay-here'); } catch {}
+  if (Date.now() - tried < 300000) { stayHere = true; advance('confirm'); }
+}
 // 每次重新打开都从未连接开始，不恢复以前的连接。
 // 唯一例外：手机去币安 App 确认时，浏览器可能在后台重载本页，这时接着完成刚才那次连接。
 (async () => {
