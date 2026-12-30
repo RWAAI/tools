@@ -11,7 +11,7 @@ sed -i "s#/open/[0-9][0-9]*/#/open/$1/#g" wish/index.html
 # English pages get their own preview address, image and image description.
 english() {
   sed -e 's#\(property="og:url" content="[^"]*/wish/\)"#\1en/"#' \
-    -e 's#cover-v9\.jpg#cover-v9-en.jpg#g' \
+    -e 's#cover-v7\.jpg#cover-v7-en.jpg#g' \
     -e 's#\(property="og:image:alt" content="\)[^"]*"#\12027 New Year red packet cover, a bStocks red packet for you"#' \
     wish/index.html > "$1/index.html"
 }
