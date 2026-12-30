@@ -8,11 +8,17 @@
 set -e
 cd "$(dirname "$0")"
 sed -i "s#/open/[0-9][0-9]*/#/open/$1/#g" wish/index.html
+# English pages get their own preview address, image and image description.
+english() {
+  sed -e 's#\(property="og:url" content="[^"]*/wish/\)"#\1en/"#' \
+    -e 's#cover-v9\.jpg#cover-v9-en.jpg#g' \
+    -e 's#\(property="og:image:alt" content="\)[^"]*"#\12027 New Year red packet cover, a bStocks red packet for you"#' \
+    wish/index.html > "$1/index.html"
+}
 mkdir -p wish/en "open/$1"
+english wish/en
 for dir in open/*/; do
   mkdir -p "${dir}en"
   cp wish/index.html "$dir"
-  cp wish/index.html "${dir}en/"
+  english "${dir}en"
 done
-# The English address keeps its own preview address, so a shared card stays English.
-sed 's#\(property="og:url" content="[^"]*/wish/\)"#\1en/"#' wish/index.html > wish/en/index.html
