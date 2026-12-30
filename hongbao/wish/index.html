@@ -241,8 +241,8 @@ body {
 :where(#app) button {padding:0;border:0;background:none;font:inherit;color:inherit;font-weight:560;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:active {transform:translateY(1px)}
 :where(#app) :is(a,button):focus {outline:none}
-/* 金色外框只在用键盘 Tab 切换时出现，点按时不显示 */
-.kbd :is(a,button):focus {outline:3px solid #e9b234;outline-offset:2px}
+/* 按钮任何时候都不加外框；用键盘 Tab 切换时只给文字加下划线 */
+.kbd :is(a,button):focus {text-decoration:underline;text-underline-offset:4px}
 :where(#app) svg {stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .site-bar {display:flex;align-items:center;justify-content:space-between;margin:auto;min-height:calc(var(--bar) - 1px);width:calc(100% - 2 * var(--edge));max-width:460px}
 .site-bar:has(.wallet-control[hidden]) {justify-content:center}
@@ -321,7 +321,7 @@ button:active {transform:translateY(1px)}
 }
 
 /* 两个打开方式：Binance App / 网页 */
-#workspace a.claim-cta {text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.claim-cta {text-decoration:none;-webkit-tap-highlight-color:transparent}
 a.claim-cta svg {width:21px;height:21px;flex:none;stroke-width:1.85}
 #workspace .two .claim-cta {min-height:48px}
 #workspace .two button.claim-cta {margin-top:10px;background:none;color:#ffe9bd;box-shadow:inset 0 0 0 1.5px #ffe2ac}
@@ -381,8 +381,7 @@ a.claim-cta svg {width:21px;height:21px;flex:none;stroke-width:1.85}
             <div class="claim-status" id="deposited" hidden><img class="wallet-badge" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0ibm9uZSIgdmlld0JveD0iMCAwIDI0IDI0IiBhcmlhLWhpZGRlbj0idHJ1ZSI+CiAgICA8cGF0aCBmaWxsPSIjRjBCOTBCIiBkPSJtNy4wNjggMTItMi4wMyAyLjAzTDMuMDAzIDEybDIuMDMtMi4wM3ptNC45MzUtNC45MzUgMy40ODIgMy40ODMgMi4wMy0yLjAzTDEyLjAwMyAzIDYuNDg1IDguNTE4bDIuMDMgMi4wM3ptNi45NjQgMi45MDVMMTYuOTM3IDEybDIuMDMgMi4wMyAyLjAzLTIuMDN6bS02Ljk2NCA2Ljk2NUw4LjUyIDEzLjQ1MmwtMi4wMyAyLjAzTDEyLjAwMyAyMWw1LjUxMi01LjUxOC0yLjAzLTIuMDN6bTAtMi45MDUgMi4wMy0yLjAzLTIuMDMtMi4wM0w5Ljk2NyAxMnoiLz4KPC9zdmc+Cg==">仅供预览，未实际发放</div>
           </div>
           <div class="claim-pocket">
-            <!-- 链接里编码了本页网址，页面换地址时要重新生成 -->
-            <a class="claim-cta" id="open-binance" href="https://app.binance.com/en/download?_dp=Ym5jOi8vYXBwLmJpbmFuY2UuY29tL21wL2FwcD9hcHBJZD15Rks1RkNxWXByclhEaVZGYmh5Ung3JnN0YXJ0UGFnZVBhdGg9TDNCaFoyVnpMMkp5YjNkelpYSXZhVzVrWlhnPSZzdGFydFBhZ2VRdWVyeT1kWEpzUFdoMGRIQnpPaTh2Y25kaFlXa3VaMmwwYUhWaUxtbHZMM1J2YjJ4ekwyaHZibWRpWVc4dmQybHphQzhtWkdWbVlYVnNkRU5vWVdsdVNXUTlOVFk9" hidden>
+            <a class="claim-cta" id="open-binance" href="https://app.binance.com/en/download" hidden>
               在 Binance App 中打开
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
             </a>
@@ -421,6 +420,11 @@ const coin = $('.open-coin');
 const seal = $('.coin-rotate');
 const action = $('button.claim-cta');
 const binance = $('#open-binance');
+// 币安 App 的打开链接：里面编码了本页网址，每次带上当前时间，避免币安浏览器显示缓存的旧页面。
+const page = 'https://rwaai.github.io/tools/hongbao/wish/?v=' + Date.now();
+binance.href = 'https://app.binance.com/en/download?_dp=' + encodeURIComponent(btoa(
+  'bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=' + btoa('/pages/browser/index') +
+  '&startPageQuery=' + btoa('url=' + page + '&defaultChainId=56')));
 const account = $('#account');
 const wallet = $('.wallet-toggle');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
