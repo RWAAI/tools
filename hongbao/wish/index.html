@@ -320,14 +320,13 @@ svg {stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-
   #app {--claim-width:min(390px,100vw - 2 * var(--edge),max(260px,(100svh - var(--bar) - 96px - var(--top) - var(--bottom)) * 2 / 3))}
 }
 
-/* 底部选择栏 */
-#chooser {position:fixed;z-index:20;inset:auto 0 0;margin:auto;max-width:460px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fffdf8;border-radius:22px 22px 0 0;box-shadow:0 -10px 36px #38200f2e;text-align:center}
-#chooser p {margin:0 0 9px;font-size:14px;font-weight:600;line-height:1.4}
-#chooser small {display:block;font-size:12px;font-weight:400;color:var(--bg-muted)}
-#chooser div {display:flex;flex-wrap:wrap;gap:8px}
-#chooser :is(a,button) {flex:1 1 136px;min-height:46px;display:flex;align-items:center;justify-content:center;padding:0 4px;border-radius:99px;font-size:clamp(12.5px,3.7vw,14px);font-weight:600;text-decoration:none;white-space:nowrap}
-#chooser a {background:var(--bg-primary-fill);color:var(--bg-on-primary)}
-#chooser button {box-shadow:inset 0 0 0 1px #34200833}
+/* 两个打开方式：Binance App / 网页 */
+#workspace a.claim-cta {text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.claim-cta svg {width:21px;height:21px;flex:none;stroke-width:1.85}
+a.claim-cta:focus-visible {outline:3px solid #e9b234;outline-offset:2px}
+#workspace .two .claim-cta {min-height:48px}
+#workspace .two button.claim-cta {margin-top:10px;background:none;color:#ffe9bd;box-shadow:inset 0 0 0 1.5px #ffe2ac}
+.not-official {margin:4px 0 0;text-align:center;font-size:12px;color:var(--bg-muted)}
 </style>
 </head>
 <body>
@@ -379,6 +378,11 @@ svg {stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-
             <div class="claim-status" id="deposited" hidden><img class="wallet-badge" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0ibm9uZSIgdmlld0JveD0iMCAwIDI0IDI0IiBhcmlhLWhpZGRlbj0idHJ1ZSI+CiAgICA8cGF0aCBmaWxsPSIjRjBCOTBCIiBkPSJtNy4wNjggMTItMi4wMyAyLjAzTDMuMDAzIDEybDIuMDMtMi4wM3ptNC45MzUtNC45MzUgMy40ODIgMy40ODMgMi4wMy0yLjAzTDEyLjAwMyAzIDYuNDg1IDguNTE4bDIuMDMgMi4wM3ptNi45NjQgMi45MDVMMTYuOTM3IDEybDIuMDMgMi4wMyAyLjAzLTIuMDN6bS02Ljk2NCA2Ljk2NUw4LjUyIDEzLjQ1MmwtMi4wMyAyLjAzTDEyLjAwMyAyMWw1LjUxMi01LjUxOC0yLjAzLTIuMDN6bTAtMi45MDUgMi4wMy0yLjAzLTIuMDMtMi4wM0w5Ljk2NyAxMnoiLz4KPC9zdmc+Cg==">已存入你的账户</div>
           </div>
           <div class="claim-pocket">
+            <!-- 链接里编码了本页网址，页面换地址时要重新生成 -->
+            <a class="claim-cta" id="open-binance" href="https://app.binance.com/en/download?_dp=Ym5jOi8vYXBwLmJpbmFuY2UuY29tL21wL2FwcD9hcHBJZD15Rks1RkNxWXByclhEaVZGYmh5Ung3JnN0YXJ0UGFnZVBhdGg9TDNCaFoyVnpMMkp5YjNkelpYSXZhVzVrWlhnPSZzdGFydFBhZ2VRdWVyeT1kWEpzUFdoMGRIQnpPaTh2Y25kaFlXa3VaMmwwYUhWaUxtbHZMM1J2YjJ4ekwyaHZibWRpWVc4dmQybHphQzhtWkdWbVlYVnNkRU5vWVdsdVNXUTlOVFk9" hidden>
+              在 Binance App 中打开
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
             <button type="button" class="claim-cta" aria-describedby="context">
               <svg id="wallet-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9V6H5a2 2 0 0 1 0-4h12v4M3 4v15a2 2 0 0 0 2 2h15v-5"/><rect x="13" y="9" width="9" height="7" rx="2"/><path d="M16 12.5h.2"/></svg>
               <span class="claim-label">确认领取</span>
@@ -392,6 +396,7 @@ svg {stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
         12 月 30 日 19:15 前领取
       </div>
+      <p class="not-official" hidden>本页不是 Binance 官方页面</p>
     </div>
   </main>
   <dialog id="account" aria-labelledby="account-title">
@@ -414,7 +419,8 @@ svg {stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-
 const $ = selector => document.querySelector(selector);
 const coin = $('.open-coin');
 const seal = $('.coin-rotate');
-const action = $('.claim-cta');
+const action = $('button.claim-cta');
+const binance = $('#open-binance');
 const account = $('#account');
 const wallet = $('.wallet-toggle');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -425,6 +431,16 @@ function menu(open) {
   wallet.setAttribute('aria-expanded', String(open));
   $('#wallet-dropdown').hidden = !open;
 }
+// 领取前显示两个按钮；已经在 Binance 钱包浏览器里时只留一个。
+function choices(screen) {
+  const two = screen === 'confirm' && !window.ethereum?.isBinance;
+  binance.hidden = !two;
+  $('.not-official').hidden = !two;
+  $('.claim-pocket').classList.toggle('two', two);
+  if (screen === 'confirm') $('.claim-label').textContent = two ? '继续在网页中领取' : '确认领取';
+}
+// 钱包可能稍晚才注入，1 秒后再检查一次。
+setTimeout(() => choices(current), 1000);
 function render(next) {
   spinning?.cancel();
   spinning = null;
@@ -443,12 +459,13 @@ function render(next) {
   $('#deposited').hidden = !success;
   $('#state').textContent = success ? '您已领取' : '每份红包';
   $('.claim-label').textContent = success ? '查看资产账户' : '确认领取';
+  choices(next);
   if (!reduced.matches && current === 'cover' && next === 'confirm') {
     $('.claim-paper').animate([{transform:'translateY(12%)',opacity:.25},{transform:'none',opacity:1}],
       {duration:340,easing:'cubic-bezier(.2,.75,.22,1)'});
   }
   current = next;
-  (cover ? coin : action).focus({preventScroll:true});
+  (cover ? coin : binance.hidden ? action : binance).focus({preventScroll:true});
 }
 function advance(next) {
   history.pushState({screen:next},'');
@@ -488,31 +505,6 @@ document.addEventListener('click', event => {
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('#wallet-dropdown').hidden) { menu(false); wallet.focus(); }
 });
-</script>
-<section id="chooser" aria-label="选择打开方式" hidden>
-  <p>选择打开方式<small>本页不是 Binance 官方页面</small></p>
-  <div>
-    <a href="#">在 Binance App 中打开</a>
-    <button type="button">继续在网页中查看</button>
-  </div>
-</section>
-<script>
-// 底部选择栏：在 Binance App 中打开 / 继续在网页中查看
-// APP 链接里编码了红包页网址，页面换地址时要重新生成。
-(function () {
-  var APP = "https://app.binance.com/en/download?_dp=Ym5jOi8vYXBwLmJpbmFuY2UuY29tL21wL2FwcD9hcHBJZD15Rks1RkNxWXByclhEaVZGYmh5Ung3JnN0YXJ0UGFnZVBhdGg9TDNCaFoyVnpMMkp5YjNkelpYSXZhVzVrWlhnPSZzdGFydFBhZ2VRdWVyeT1kWEpzUFdoMGRIQnpPaTh2Y25kaFlXa3VaMmwwYUhWaUxtbHZMM1J2YjJ4ekwyaHZibWRpWVc4dmQybHphQzhtWkdWbVlYVnNkRU5vWVdsdVNXUTlOVFk9";
-  var ua = navigator.userAgent;
-  var phone = /Android|iPhone|iPad|iPod/i.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
-  if (!phone) return;
-  // 钱包浏览器可能稍晚才注入 ethereum，等 1 秒再判断。
-  setTimeout(function () {
-    if (window.ethereum && window.ethereum.isBinance) return;
-    var bar = document.getElementById("chooser");
-    bar.querySelector("a").href = APP;
-    bar.querySelector("button").onclick = function () { bar.hidden = true; };
-    bar.hidden = false;
-  }, 1000);
-})();
 </script>
 </body>
 </html>
