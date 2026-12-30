@@ -324,7 +324,11 @@ button:active {transform:translateY(1px)}
 a.claim-cta {text-decoration:none;-webkit-tap-highlight-color:transparent}
 a.claim-cta svg {width:21px;height:21px;flex:none;stroke-width:1.85}
 #workspace .two .claim-cta {min-height:48px}
-#workspace .two button.claim-cta {margin-top:10px;background:none;color:#ffe9bd;box-shadow:inset 0 0 0 1.5px #ffe2ac}
+/* 有两个按钮时红包加长，按钮上下留出空间 */
+.claim-receipt:has(.two) {min-height:174cqw}
+#workspace .claim-pocket.two {padding-block:7cqw 6.5cqw}
+#workspace .two .claim-mark {margin-top:6cqw}
+#workspace .two button.claim-cta {margin-top:18px;background:none;color:#ffe9bd;box-shadow:inset 0 0 0 1.5px #ffe2ac}
 .wallet-toggle:not(.on) :is(.wallet-dot,svg) {display:none}
 .wallet-toggle:not(.on) {padding:0 14px}
 #account .account-id {overflow-wrap:anywhere}
